@@ -1,0 +1,105 @@
+package com.family.manager
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
+import android.webkit.WebViewClient
+
+class MainActivity : Activity() {
+    private lateinit var w: WebView
+    private var loaded = false
+    private var asked = false
+
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b)
+        w = WebView(this)
+        setContentView(w)
+        w.settings.javaScriptEnabled = true
+        w.settings.domStorageEnabled = true
+        w.settings.allowUniversalAccessFromFileURLs = true
+        w.settings.allowFileAccess = true
+        w.addJavascriptInterface(object {
+            @JavascriptInterface fun setReminders(s: String) {
+                getSharedPreferences("fm", 0).edit().putString("rem", s).apply(); Reminder.schedule(this@MainActivity)
+            }
+            @JavascriptInterface fun setTelegram(t: String, c: String, on: Boolean) {
+                getSharedPreferences("fm", 0).edit().putString("tgt", t).putString("tgc", c).putBoolean("tgon", on).apply()
+            }
+            @JavascriptInterface fun saveData(s: String) { try { java.io.File(filesDir, "data.json").writeText(s) } catch (e: Exception) {} }
+            @JavascriptInterface fun loadData(): String = try { java.io.File(filesDir, "data.json").readText() } catch (e: Exception) { "" }
+            @JavascriptInterface fun notifOn(): Boolean = Settings.Secure.getString(contentResolver, "enabled_notification_listeners")?.contains(packageName) == true
+            @JavascriptInterface fun openSettings(w: String) {
+                val i = if (w == "app") Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(Uri.parse("package:$packageName")) else Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")
+                startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+            @JavascriptInterface fun setUpdateUrl(u: String) { getSharedPreferences("fm", 0).edit().putString("updUrl", u.trim()).apply() }
+            @JavascriptInterface fun getUpdateUrl(): String = getSharedPreferences("fm", 0).getString("updUrl", "") ?: ""
+            @JavascriptInterface fun checkUpdate() {
+                Thread { val r = Updater.check(this@MainActivity); runOnUiThread { w.evaluateJavascript("if(window.onUpdate)onUpdate(" + r.toString() + ")", null) } }.start()
+            }
+            @JavascriptInterface fun applyUpdate() { runOnUiThread { loadApp() } }
+            @JavascriptInterface fun openUrl(u: String) { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            @JavascriptInterface fun bootOk() { getSharedPreferences("fm", 0).edit().putBoolean("bootok", true).apply() }
+            @JavascriptInterface fun installApk(u: String) {
+                Thread {
+                    try {
+                        val f = java.io.File(cacheDir, "update.apk")
+                        val cn = java.net.URL(u).openConnection() as java.net.HttpURLConnection
+                        cn.connectTimeout = 15000; cn.readTimeout = 60000
+                        cn.inputStream.use { i -> f.outputStream().use { o -> i.copyTo(o) } }
+                        val uri = androidx.core.content.FileProvider.getUriForFile(this@MainActivity, "$packageName.fp", f)
+                        runOnUiThread {
+                            if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls())
+                                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+                            else startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+                        }
+                    } catch (e: Exception) {
+                        runOnUiThread { w.evaluateJavascript("onUpdate({status:'error',msg:'הורדת העדכון נכשלה'})", null) }
+                    }
+                }.start()
+            }
+        }, "Android")
+        w.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(v: WebView, u: String) { loaded = true; push() }
+        }
+        if (b == null || w.restoreState(b) == null) loadApp()
+        val perms = if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.RECEIVE_SMS)
+                    else arrayOf(Manifest.permission.RECEIVE_SMS)
+        requestPermissions(perms, 1)
+    }
+
+    private fun loadApp() {
+        loaded = false
+        val pf = getSharedPreferences("fm", 0); val f = Updater.webFile(this)
+        var useWeb = Updater.webVersion(this) > WEB_V && f.exists()
+        if (useWeb && !pf.getBoolean("bootok", true)) { f.delete(); pf.edit().putInt("webv", 0).apply(); useWeb = false }
+        if (useWeb) pf.edit().putBoolean("bootok", false).apply()
+        w.loadUrl(if (useWeb) "file://" + f.absolutePath else "file:///android_asset/index.html")
+    }
+
+    override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); w.saveState(o) }
+
+    override fun onResume() {
+        super.onResume()
+        push()
+        if (loaded) w.evaluateJavascript("if(window.bgRender)bgRender()", null)
+        val on = Settings.Secure.getString(contentResolver, "enabled_notification_listeners")?.contains(packageName) == true
+        val pf = getSharedPreferences("fm", 0)
+        if (!on && !asked && !pf.getBoolean("askedN", false)) {
+            asked = true; pf.edit().putBoolean("askedN", true).apply()
+            startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
+        }
+    }
+
+    private fun push() {
+        if (!loaded) return
+        val j = Core.takePending(this)
+        if (j != "[]") w.evaluateJavascript("importPending($j)", null)
+    }
+}
