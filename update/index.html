@@ -143,14 +143,14 @@ header b{font-weight:700;letter-spacing:-.2px}
 <div id="ov"></div><div id="snack"></div>
 <script>
 var K='famapp1',tab='home',S=load();
-function load(){var d={meds:[],sales:[],tx:[],paid:[],pct:10,tpl:[],last:{},rec:[]};try{var r=localStorage.getItem(K);if(!r&&window.Android&&Android.loadData)r=Android.loadData()||null;if(r){var o=JSON.parse(r);for(var k in d)if(o[k]==null)o[k]=d[k];o.meds.forEach(function(m){if(!m.rx)m.rx=(m.first||m.exp)?[{id:Math.random().toString(36).slice(2,9),from:m.first||'',to:m.exp||''}]:[]});return o}}catch(e){}return d}
+function load(){var d={meds:[],sales:[],tx:[],paid:[],pct:10,tpl:[],last:{},rec:[],bud:{}};try{var r=localStorage.getItem(K);if(!r&&window.Android&&Android.loadData)r=Android.loadData()||null;if(r){var o=JSON.parse(r);for(var k in d)if(o[k]==null)o[k]=d[k];o.meds.forEach(function(m){if(!m.rx)m.rx=(m.first||m.exp)?[{id:Math.random().toString(36).slice(2,9),from:m.first||'',to:m.exp||''}]:[]});return o}}catch(e){}return d}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}try{if(window.Android&&Android.saveData)Android.saveData(JSON.stringify(S))}catch(e){}if(typeof TG!=='undefined'&&TG.auto&&TG.token&&TG.chat){clearTimeout(tgT);tgT=setTimeout(tgSend,20000)}}
 var $=function(s){return document.querySelector(s)};
 var uid=function(){return Math.random().toString(36).slice(2,9)};
 function today(){var d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
 var mon=today().slice(0,7),showNew=false,showSale=false,openId=null,testRes=null,testTxt='',tI=0,bkTxt='',bkMsg='';
 if(S.ui&&S.ui.mon)mon=S.ui.mon;
-var sheet=null,search=false,fresh=false,confirmDel=null,chPer=6,chSel='',calM=today().slice(0,7),calD=today(),undoSnap=null,snT=0,swEl=null,sx=0,sy=0,edit=null;
+var sheet=null,search=false,fresh=false,confirmDel=null,chPer=6,chSel='',calM=today().slice(0,7),calD=today(),undoSnap=null,snT=0,swEl=null,sx=0,sy=0,edit=null,scr={},wipeArm=false;
 var INC=['משכורת','רווח','מתנה','אחר'],EXP=['כללי','מזון','דיור','תחבורה','בריאות','קניית סחורה','חינוך','אחר'];
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function fmt(n){return '₪'+Number(n||0).toLocaleString('he-IL',{maximumFractionDigits:2})}
@@ -203,7 +203,7 @@ function attnList(){var o=[],t=today();
   var rd=renewDue(m);if(rd&&rd<=t)o.push({txt:m.name+' · המרשמים נגמרו, יש לחדש מרשם (ההוצאה האחרונה '+fd(addD(rd,-20))+')',lab:'הוסף מרשם',a:'goto',t:'meds',i:m.id});
   if(m.stock<=0)o.push({txt:m.name+' · אזל המלאי',lab:'למלאי',a:'goto',t:'meds',i:m.id})});
  S.sales.filter(function(s){return!s.paid}).forEach(function(s){o.push({txt:'חוב: '+(s.buyer||s.item)+' · '+fmt(s.qty*s.price),lab:'סמן כשולם',a:'paid',i:s.id})});
- if(owed()>0)o.push({txt:'מעשר לתשלום: '+fmt(owed()),lab:'למעשרות',a:'goto',t:'maaser'});if(updReady)o.push({txt:'עדכון לאפליקציה מוכן',lab:'החל',a:'updapply'});if(updApk)o.push({txt:'יש גרסת אפליקציה חדשה (APK)',lab:'הורד',a:'updapk'});return o}
+ if(owed()>0)o.push({txt:'מעשר לתשלום: '+fmt(owed()),lab:'למעשרות',a:'goto',t:'maaser'});budAlerts(o);if(updReady)o.push({txt:'עדכון לאפליקציה מוכן',lab:'החל',a:'updapply'});if(updApk)o.push({txt:'יש גרסת אפליקציה חדשה (APK)',lab:'הורד',a:'updapk'});return o}
 function itemRow(x){return '<div class="row sp item"><span>'+esc(x.txt)+'</span><button class="g sm" data-a="'+x.a+'"'+(x.i?' data-i="'+x.i+'"':'')+(x.t?' data-t="'+x.t+'"':'')+'>'+x.lab+'</button></div>'}
 function chartHtml(){var ms=[],c=today().slice(0,7),mx=1;for(var k=chPer-1;k>=0;k--){var m=addMo(c,-k);ms.push([m,sum(mTx(m,'in')),sum(mTx(m,'out'))])}
  ms.forEach(function(r){mx=Math.max(mx,r[1],r[2])});var r=ms.filter(function(x){return x[0]===chSel})[0]||ms[ms.length-1],pn=sum(mTx(addMo(r[0],-1),'in'))-sum(mTx(addMo(r[0],-1),'out')),n=r[1]-r[2];
@@ -237,8 +237,8 @@ function tgSend(){if(!TG.token||!TG.chat){tgSet('חסרים טוקן או Chat I
   return tgGet('pinChatMessage',{chat_id:TG.chat,message_id:id,disable_notification:'true'}).then(function(){if(old)tgGet('deleteMessage',{chat_id:TG.chat,message_id:old}).catch(function(){})})}).then(function(){tgSet('✔ הגיבוי נשלח ('+new Date().toLocaleTimeString('he-IL')+')','ok')}).catch(tgErr)}
 function tgPull(){if(!TG.token||!TG.chat){tgSet('חסרים טוקן או Chat ID','bad');return}
  return tgGet('getChat',{chat_id:TG.chat}).then(function(j){var pm=j.result.pinned_message;if(!pm||!pm.document)throw new Error('לא נמצא גיבוי נעוץ בצ׳אט. שלח קודם גיבוי');return tgGet('getFile',{file_id:pm.document.file_id})})
- .then(function(j){return fetch('https://api.telegram.org/file/bot'+TG.token+'/'+j.result.file_path)}).then(function(r){return r.json()}).then(function(o){if(!(o&&o.meds&&o.tx&&o.sales&&o.paid))throw new Error('הקובץ אינו גיבוי תקין');var pre=JSON.stringify(S);S=o;delete S._meta;if(!S.pct)S.pct=10;if(!S.tpl)S.tpl=[];if(!S.rec)S.rec=[];if(!S.last)S.last={};save();tgMsg='✔ הנתונים נמשכו מטלגרם';tgCls='ok';render();snack('הנתונים נמשכו מטלגרם',pre)}).catch(tgErr)}
-var tgBusy=false,TGHELP='פקודות:\nהוצאה 50 שופרסל בעל (בסוף אפשר: בעל / אשה / משותף)\nהכנסה 900 משכורת\nמכירה אקמול 2 30 דני\nיתרה · דורש טיפול · מלאי · גיבוי';
+ .then(function(j){return fetch('https://api.telegram.org/file/bot'+TG.token+'/'+j.result.file_path)}).then(function(r){return r.json()}).then(function(o){if(!(o&&o.meds&&o.tx&&o.sales&&o.paid))throw new Error('הקובץ אינו גיבוי תקין');var pre=JSON.stringify(S);S=o;delete S._meta;if(!S.pct)S.pct=10;if(!S.tpl)S.tpl=[];if(!S.rec)S.rec=[];if(!S.bud)S.bud={};if(!S.last)S.last={};save();tgMsg='✔ הנתונים נמשכו מטלגרם';tgCls='ok';render();snack('הנתונים נמשכו מטלגרם',pre)}).catch(tgErr)}
+var tgBusy=false,TGHELP='פקודות:\nהוצאה 50 שופרסל בעל (בסוף אפשר: בעל / אשה / משותף)\nהכנסה 900 משכורת\nמכירה אקמול 2 30 דני\nיתרה · דורש טיפול · מלאי · גיבוי\n/today · /meds · /sales · /budget · /balance';
 function tgPost(m,o){return fetch('https://api.telegram.org/bot'+TG.token+'/'+m,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json()})}
 function tgText(t){return tgPost('sendMessage',{chat_id:TG.chat,text:t})}
 function sumText(){var c=today().slice(0,7),I=sum(mTx(c,'in')),E=sum(mTx(c,'out'));return 'סיכום '+mname(c)+'\nהכנסות: '+fmt(I)+'\nהוצאות: '+fmt(E)+'\nנטו: '+fmt(I-E)+'\nמעשר: שולם '+fmt(sum(S.paid))+' · נותר '+fmt(Math.max(owed(),0))}
@@ -246,9 +246,9 @@ function attnText(){var al=attnList();return al.length?'🔔 דורש טיפול
 function stockText(){return S.meds.length?'📦 מלאי:\n'+S.meds.map(function(m){return m.name+': '+m.stock}).join('\n'):'אין מוצרים'}
 function tgCmd(t){t=t.trim();var m,out='',wm=t.match(/\s+(בעל|אשה|משותף)$/),who=wm?({'בעל':'h','אשה':'w','משותף':'s'})[wm[1]]:'';if(wm)t=t.replace(/\s+(בעל|אשה|משותף)$/,'');
  if(/^(עזרה|help|\/start|\/help)$/i.test(t))out=TGHELP;
- else if(/^(יתרה|סיכום)$/.test(t))out=sumText();
+ else if(/^(יתרה|סיכום|\/balance|\/summary)$/.test(t))out=sumText();
  else if(/^(דורש טיפול|התראות)$/.test(t))out=attnText();
- else if(t==='מלאי')out=stockText();
+ else if(/^(מלאי|\/stock)$/.test(t))out=stockText();else if(/^(היום|\/today)$/.test(t))out=todayText();else if(/^(מרשמים|\/meds)$/.test(t))out=medsText();else if(/^(מכירות|\/sales)$/.test(t))out=salesText();else if(/^(תקציב|\/budget)$/.test(t))out=budText();
  else if(t==='גיבוי'){return tgSend()}
  else if(m=t.match(/^(?:הכנסה|\+)\s*(\d+(?:\.\d+)?)\s*(.*)$/)){var c1=/משכורת/.test(m[2])?'משכורת':'אחר';S.tx.push({id:uid(),type:'in',amt:+m[1],desc:m[2],cat:c1,date:today(),who:who});out='✔ נרשמה הכנסה '+fmt(+m[1])+(m[2]?' · '+m[2]:'')}
  else if(m=t.match(/^מכירה\s+(.+?)\s+(\d+)\s+(\d+(?:\.\d+)?)(?:\s+(.+))?$/)){var pr=S.meds.filter(function(x){return x.name===m[1]})[0],sl={id:uid(),pid:pr?pr.id:'',item:m[1],qty:+m[2],price:+m[3],buyer:m[4]||'',note:'',date:today(),paid:true};if(pr)pr.stock-=sl.qty;S.sales.push(sl);syncSale(sl);out='✔ נרשמה מכירה: '+m[1]+' ×'+m[2]+' · '+fmt(sl.qty*sl.price)}
@@ -256,9 +256,9 @@ function tgCmd(t){t=t.trim();var m,out='',wm=t.match(/\s+(בעל|אשה|משות
  else out='לא הבנתי. שלח "עזרה".';
  return tgText(out)}
 function tgNotify(){var al=attnList(),t=today(),k=TG.sentK||[],fr=TG.sentD!==t?al:al.filter(function(x){return k.indexOf(x.txt)<0});TG.sentD=t;TG.sentK=al.map(function(x){return x.txt});tgSave();if(!fr.length)return;return tgText('🔔 דורש טיפול:\n'+fr.map(function(x){return '• '+x.txt}).join('\n'))}
-function tgPoll(){if(tgBusy||!TG.token||!TG.chat)return;tgBusy=true;var ch=false;
+function tgPoll(){if(document.hidden||tgBusy||!TG.token||!TG.chat)return;tgBusy=true;var ch=false;
  var p=TG.cmds?tgGet('getUpdates',{offset:TG.off||0}).then(function(r){var ps=[];(r.result||[]).forEach(function(u){TG.off=u.update_id+1;var m=u.message;if(m&&m.text&&String(m.chat.id)===TG.chat){ps.push(tgCmd(m.text));ch=true}});tgSave();return Promise.all(ps)}):Promise.resolve();
- return p.then(function(){if(TG.notif)return tgNotify()}).then(function(){if(ch){save();bgRender()}}).catch(function(){}).then(function(){tgBusy=false})}
+ return p.then(function(){if(TG.notif)return tgNotify()}).then(tgWeekly).then(function(){if(ch){save();bgRender()}}).catch(function(){}).then(function(){tgBusy=false})}
 function tgConnect(){tgRead();if(!TG.token){tgSet('הדבק את הטוקן','bad');return}
  tgGet('getMe').then(function(j){TG.bot=j.result.username;tgSave();return tgGet('getUpdates')}).then(function(r){var all=r.result||[],u=all.filter(function(x){return x.message});if(all.length)TG.off=all[all.length-1].update_id+1;
   if(!u.length){tgSet('הטוקן תקין (@'+TG.bot+'). שלח הודעה כלשהי לבוט ולחץ "חיבור" שוב','mut');return}
@@ -280,9 +280,9 @@ function restoreForm(o){for(var k in o){var e=$('#'+k);if(e){if(e.type==='checkb
 function bgRender(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){pendR=true;return}var st=snapForm();render();restoreForm(st)}
 document.addEventListener('focusout',function(){if(pendR)setTimeout(function(){var a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))){pendR=false;bgRender()}},400)});
 document.addEventListener('focusin',function(e){var t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))setTimeout(function(){try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},350)});
-var WEBV=7,updMsg='',updReady=false,updApk='';
+var WEBV=9,updMsg='',updReady=false,updApk='';
 window.onUpdate=function(r){updMsg=r.status==='ready'?'✔ הורד עדכון לגרסה '+r.version:r.status==='latest'?'✔ הגרסה מעודכנת ('+r.version+')':'שגיאה: '+(r.msg||'');updReady=r.status==='ready';updApk=r.apk||'';bgRender()};
-function updCard(){var W=window.Android,ok=W&&W.setUpdateUrl;return '<div class="card"><div class="row sp"><b>⬆️ עדכונים</b><span class="chip">גרסה '+WEBV+'</span></div>'+(ok?'<label class="f m8">כתובת עדכונים (תיקיית GitHub)<input id="uu" value="'+esc(W.getUpdateUrl())+'" placeholder="https://raw.githubusercontent.com/USER/REPO/main/"></label><div class="row m8"><button class="g" data-a="updsave">שמירה</button><button data-a="updcheck">בדוק עדכון</button></div>'+(updReady?'<button class="m8" data-a="updapply" style="width:100%">עדכון מוכן, החל עכשיו</button>':'')+(updApk?'<button class="g m8" data-a="updapk" style="width:100%">יש גרסת אפליקציה חדשה, הורד והתקן</button>':''):'<div class="mut m8">זמין באפליקציה המותקנת.</div>')+(updMsg?'<div class="m8 '+(updMsg.indexOf('שגיאה')===0?'bad':'ok')+'">'+esc(updMsg)+'</div>':'')+'<div class="mut m8">העדכונים מוחלים בלי למחוק נתונים. הכתובת היא תיקיית ריפו ציבורי שמכיל את index.html ו-version.json.</div></div>'}
+function updCard(){var W=window.Android,ok=W&&W.setUpdateUrl;return '<div class="card"><div class="row sp"><b>⬆️ עדכונים</b><span class="chip">גרסה '+WEBV+'</span></div>'+(ok?'<label class="f m8">כתובת עדכונים (תיקיית GitHub)<input id="uu" value="'+esc(W.getUpdateUrl())+'" placeholder="https://raw.githubusercontent.com/USER/REPO/main/"></label><div class="row m8"><button class="g" data-a="updsave">שמירה</button><button data-a="updcheck">בדוק עדכון</button></div>'+(W.pickUpdate?'<button class="g m8" data-a="updfile" style="width:100%">📂 העלאת קובץ עדכון מהטלפון</button>':'')+(updReady?'<button class="m8" data-a="updapply" style="width:100%">עדכון מוכן, החל עכשיו</button>':'')+(updApk?'<button class="g m8" data-a="updapk" style="width:100%">יש גרסת אפליקציה חדשה, הורד והתקן</button>':''):'<div class="mut m8">זמין באפליקציה המותקנת.</div>')+(updMsg?'<div class="m8 '+(updMsg.indexOf('שגיאה')===0?'bad':'ok')+'">'+esc(updMsg)+'</div>':'')+'<div class="mut m8">העדכונים מוחלים בלי למחוק נתונים. הכתובת היא תיקיית ריפו ציבורי שמכיל את index.html ו-version.json.</div></div>'}
 function backupJson(){return JSON.stringify(Object.assign({},S,{_meta:{v:WEBV,at:new Date().toISOString(),tx:S.tx.length,sales:S.sales.length,meds:S.meds.length,maaserPaid:S.paid.length,maaserTotal:sum(S.paid)}}))}
 function applyRec(){var t=today(),cm=t.slice(0,7),dd=+t.slice(8),ch=false;(S.rec||[]).forEach(function(r){if(r.last!==cm&&dd>=r.day){S.tx.push({id:uid(),type:'out',amt:r.amt,desc:r.desc,cat:r.cat,date:cm+'-'+pad(r.day),auto:r.id,who:r.who});r.last=cm;ch=true}});if(ch)save()}
 function recCard(){var R=S.rec||[];return '<div class="card"><b>🔁 הוצאות קבועות</b><div class="mut m8">נרשמות אוטומטית בכל חודש ביום שנקבע (כשהאפליקציה נפתחת).</div>'+R.map(function(r){return '<div class="row sp item"><span>'+esc(r.desc)+'<div class="mut">כל '+r.day+' בחודש · '+esc(r.cat)+whoTag(r)+'</div></span><div class="row"><b>'+fmt(r.amt)+'</b><button class="d" data-a="recdel" data-i="'+r.id+'">✕</button></div></div>'}).join('')+'<div class="row m8"><label class="f">תיאור<input id="rd"></label><label class="f">סכום<input id="ra" type="number"></label></div><div class="row m8"><label class="f">יום בחודש<input id="rday" type="number" min="1" max="28" value="1"></label><label class="f">קטגוריה<select id="rc">'+optsSel(EXP,'דיור')+'</select></label></div><label class="f m8">של מי?<select id="rw">'+whoOpts('s')+'</select></label><button class="g m8" data-a="recadd" style="width:100%">הוספת הוצאה קבועה</button></div>'}
@@ -304,6 +304,19 @@ function fw(a){var f=(S.ui&&S.ui.who)||'all';return f==='all'?a:a.filter(functio
 function whoChips(){var f=(S.ui&&S.ui.who)||'all';return [['all','הכל'],['h','👨 בעל'],['w','👩 אשה'],['s','👫 משותף']].map(function(x){return '<button class="chip'+(x[0]===f?' on':'')+'" data-a="whof" data-i="'+x[0]+'">'+x[1]+'</button>'}).join('')}
 function whoCard(){var E=mTx(mon,'out'),o={h:0,w:0,s:0,n:0},tot=sum(E);if(!tot)return '';E.forEach(function(t){o[WHO[t.who]?t.who:'n']+=t.amt});
  return '<div class="card"><b>הוצאות לפי בן/בת זוג</b>'+['h','w','s','n'].filter(function(k){return o[k]>0}).map(function(k){return '<div style="margin-top:8px"><div class="row sp"><span>'+(k==='n'?'ללא תיוג':WHO[k])+'</span><b>'+fmt(o[k])+'</b></div><div class="bar" style="width:'+Math.round(o[k]/tot*100)+'%"></div></div>'}).join('')+'</div>'}
+function spentBy(m){var o={};mTx(m,'out').forEach(function(t){var k=t.cat||'אחר';o[k]=(o[k]||0)+t.amt});return o}
+function budRows(m){var sp=spentBy(m),B=S.bud||{};return Object.keys(B).map(function(k){var v=sp[k]||0;return {k:k,v:v,b:B[k],p:Math.round(v/B[k]*100)}})}
+function budAlerts(o){budRows(today().slice(0,7)).forEach(function(r){if(r.p>=90)o.push({txt:'תקציב '+r.k+': '+r.p+'% ('+fmt(r.v)+' מתוך '+fmt(r.b)+')',lab:'לכספים',a:'goto',t:'fin'})})}
+function budBars(){var R=budRows(mon);if(!R.length)return '';return '<div class="card"><b>תקציבים</b>'+R.map(function(r){var c=r.p>=100?'var(--bad)':r.p>=80?'var(--warn)':'var(--ok)';return '<div style="margin-top:10px"><div class="row sp"><span>'+esc(r.k)+'</span><span class="mut">'+fmt(r.v)+' / '+fmt(r.b)+' · '+r.p+'%</span></div><div class="prog" style="margin-top:4px"><i style="width:'+Math.min(100,r.p)+'%;background:'+c+'"></i></div></div>'}).join('')+'</div>'}
+function budCard(){var R=Object.keys(S.bud||{});return '<div class="card"><b>🎯 תקציבים</b><div class="mut m8">מגדירים תקציב חודשי לקטגוריה, ומקבלים התראה ב"דורש טיפול" מ-90%.</div>'+R.map(function(k){return '<div class="row sp item"><span>'+esc(k)+'</span><div class="row"><b>'+fmt(S.bud[k])+'</b><button class="d" data-a="buddel" data-i="'+esc(k)+'">✕</button></div></div>'}).join('')+'<div class="row m8"><label class="f">קטגוריה<select id="bc">'+optsSel(EXP,'מזון')+'</select></label><label class="f">תקציב חודשי<input id="ba" type="number"></label></div><button class="g m8" data-a="budset" style="width:100%">שמירת תקציב</button></div>'}
+function wipeCard(){return '<div class="card"><b>🗑️ מחיקת כל הנתונים</b><div class="mut m8">מוחק הכול מהמכשיר. אפשר לבטל מיד אחרי. כדאי קודם ליצור גיבוי.</div><button class="d m8" data-a="wipe" style="border:1px solid var(--bad);width:100%">'+(wipeArm?'לחץ שוב למחיקה סופית':'מחיקת כל הנתונים')+'</button></div>'}
+function todayText(){var t=today(),L=S.tx.filter(function(x){return x.date===t});return L.length?'📅 היום:\n'+L.map(function(x){return (x.type==='in'?'＋ ':'－ ')+(x.desc||x.cat)+' · '+fmt(x.amt)}).join('\n'):'אין תנועות היום'}
+function medsText(){return S.meds.length?'📋 מרשמים:\n'+S.meds.map(function(m){var n=plan(m).filter(function(x){return!isDone(m,x.d)})[0],r=renewDue(m);return m.name+': '+(n?'הוצאה הבאה '+fd(n.d):'אין הוצאות')+(r?' · חידוש '+fd(r):'')}).join('\n'):'אין מוצרים'}
+function salesText(){var u=S.sales.filter(function(x){return!x.paid});return '🛍️ מכירות: '+S.sales.length+' סה״כ'+(u.length?'\nממתינות לתשלום:\n'+u.map(function(x){return '• '+(x.buyer||x.item)+' · '+fmt(x.qty*x.price)}).join('\n'):'\nהכול שולם')}
+function budText(){var R=budRows(today().slice(0,7));return R.length?'🎯 תקציבים:\n'+R.map(function(r){return r.k+': '+fmt(r.v)+' / '+fmt(r.b)+' ('+r.p+'%)'}).join('\n'):'לא הוגדרו תקציבים'}
+function tgWeekly(){var d=new Date(),k=today();if(!TG.notif||d.getDay()!==0||d.getHours()<8||TG.wk===k)return;TG.wk=k;tgSave();var a=addD(k,-7),L=S.tx.filter(function(x){return x.date>a&&x.date<=k});return tgText('📊 סיכום שבועי\nהכנסות: '+fmt(sum(L.filter(function(x){return x.type==='in'})))+'\nהוצאות: '+fmt(sum(L.filter(function(x){return x.type==='out'})))+'\n\n'+attnText())}
+function themeCard0(){var t=(S.ui&&S.ui.theme)||'auto';return '<div class="card"><b>🎨 מראה</b><div class="row m8">'+[['auto','אוטומטי'],['light','בהיר'],['dark','כהה']].map(function(x){return '<button class="chip'+(x[0]===t?' on':'')+'" data-a="theme" data-i="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>'}
+function themeCard(){return themeCard0().replace(/<\/div><\/div>$/,'</div><label class="m8" style="display:block"><input type="checkbox" id="nvb"'+((S.ui&&S.ui.novib)?' checked':'')+' style="min-width:0"> ללא רטט</label></div>')}
 var views={
 home:function(){var cm=today().slice(0,7),I=sum(mTx(cm,'in')),E=sum(mTx(cm,'out')),pm=addMo(cm,-1),pn=sum(mTx(pm,'in'))-sum(mTx(pm,'out')),net=I-E,dl=pn?Math.round((net-pn)/Math.abs(pn)*100):null,al=attnList(),rec=S.tx.slice().sort(function(a,b){return a.date<b.date?1:-1}).slice(0,5);
  return '<div class="card sum"><div class="mut">נטו ב'+mname(cm)+'</div><div class="big '+(net>=0?'ok':'bad')+'">'+fmt(net)+'</div><div class="mut">'+(dl==null?'אין נתוני חודש קודם להשוואה':(dl>=0?'▲ ':'▼ ')+Math.abs(dl)+'% לעומת החודש הקודם')+'</div><div class="grid2"><div><div class="mut">הכנסות</div><b class="ok">'+fmt(I)+'</b></div><div><div class="mut">הוצאות</div><b class="bad">'+fmt(E)+'</b></div></div></div>'+
@@ -319,7 +332,7 @@ cal:function(){var y=+calM.slice(0,4),mo=+calM.slice(5)-1,f=new Date(y,mo,1).get
  var ls=[];S.meds.forEach(function(m){plan(m).forEach(function(x){if(x.d===calD)ls.push('💊 הוצאת מרשם: '+m.name+(isDone(m,calD)?' ✓':''))})});
  S.tx.forEach(function(t){if(t.date===calD)ls.push((t.type==='in'?'＋ ':'－ ')+(t.desc||t.cat)+' · '+fmt(t.amt))});S.sales.forEach(function(x){if(x.date===calD)ls.push('📦 מכירה: '+x.item+' ×'+x.qty+(x.paid?'':' (ממתין לתשלום)'))});
  return '<h2>לוח שנה</h2><div class="card"><div class="row sp"><button class="g sm" data-a="calm" data-i="-1">›</button><b>'+mname(calM)+'</b><button class="g sm" data-a="calm" data-i="1">‹</button></div><div class="cg">'+c+'</div><div class="mut m8">🟠 הוצאת מרשם · 🟢 הכנסה · 🔴 הוצאה · 🔵 מכירה</div></div><div class="card"><b>'+fd(calD)+'</b>'+(ls.length?ls.map(function(x){return '<div class="item">'+esc(x)+'</div>'}).join(''):'<div class="mut m8">אין אירועים ביום זה</div>')+'</div>'},
-more:function(){return '<h2>עוד</h2><div class="card">'+[['attn','דורש טיפול'],['cal','לוח שנה'],['maaser','מעשרות']].map(function(x){return '<div class="row sp item" data-a="goto" data-t="'+x[0]+'"><span>'+x[1]+'</span><span class="mut">›</span></div>'}).join('')+'</div>'+recCard()+updCard()+permCard()+themeCard()+tgCard()+backupCard()},
+more:function(){return '<h2>עוד</h2><div class="card">'+[['attn','דורש טיפול'],['cal','לוח שנה'],['maaser','מעשרות']].map(function(x){return '<div class="row sp item" data-a="goto" data-t="'+x[0]+'"><span>'+x[1]+'</span><span class="mut">›</span></div>'}).join('')+'</div>'+budCard()+recCard()+updCard()+permCard()+themeCard()+tgCard()+backupCard()+wipeCard()},
 meds:function(){var h='<h2>מרשמים ומלאי</h2>';
  if(showNew)h+='<div class="card"><b>מוצר חדש</b><label class="f m8">שם המוצר<input id="mn"></label><div class="row m8"><label class="f">מחיר מכירה לקופסה (₪)<input id="mpr" type="number"></label><label class="f">קופסאות בכל הוצאה<input id="mq" type="number"></label></div><div class="row m8"><label class="f">מלאי התחלתי (קופסאות)<input id="ms" type="number" value="0"></label><label class="f">הקדמה בכל חודש (ימים)<input id="mk" type="number" value="2"></label></div><div class="row m8"><button data-a="addmed">שמירה</button><button class="g" data-a="newmed">ביטול</button></div><div class="mut m8">אחרי השמירה פותחים את המוצר ומוסיפים לו את המרשמים.</div></div>';
  else h+='<button data-a="newmed" style="width:100%;margin-bottom:10px">+ מוצר חדש</button>';
@@ -345,7 +358,7 @@ fin:function(){var I=fw(mTx(mon,'in')),E=fw(mTx(mon,'out')),ms=[],y=+mon.slice(0
  var list=fw(S.tx.filter(function(t){return t.date.slice(0,7)===mon})).sort(function(a,b){return b.date<a.date?-1:1});
  return '<h2>ניהול פיננסי</h2><div class="card row sp"><button class="g sm" data-a="mshift" data-i="-1">›</button><b>'+mname(mon)+'</b><button class="g sm" data-a="mshift" data-i="1">‹</button></div><div class="row" style="margin-bottom:12px">'+whoChips()+'</div><div class="grid"><div class="card"><div class="mut">הכנסות</div><b class="ok">'+fmt(sum(I))+'</b></div><div class="card"><div class="mut">הוצאות</div><b class="bad">'+fmt(sum(E))+'</b></div></div><div class="card"><div class="mut">נטו החודש</div><div class="big '+(sum(I)-sum(E)>=0?'ok':'bad')+'">'+fmt(sum(I)-sum(E))+'</div></div>'+
  '<div class="card"><div class="row"><select id="ft" data-chg="ft"><option value="in">הכנסה</option><option value="out">הוצאה</option></select><select id="fc">'+opts(INC)+'</select></div><div class="row m8"><input id="fa" type="number" placeholder="סכום"><input id="fdt" type="date" value="'+today()+'"></div><div class="row m8"><input id="fdc" placeholder="תיאור (לא חובה)"></div><div class="row m8 sp"><label><input id="fnm" type="checkbox" checked style="flex:none;min-width:0"> חייב במעשר (הכנסה)</label><button data-a="addtx">הוספה</button></div></div>'+
- testCard()+whoCard()+'<div class="card"><b>הוצאות לפי קטגוריה</b>'+bars(E)+'</div><div class="card"><b>הכנסות לפי מקור</b>'+bars(I)+'</div>'+
+ testCard()+whoCard()+budBars()+'<div class="card"><b>הוצאות לפי קטגוריה</b>'+bars(E)+'</div><div class="card"><b>הכנסות לפי מקור</b>'+bars(I)+'</div>'+
  '<div class="card"><b>6 חודשים אחרונים</b>'+ms.map(function(r){return '<div class="row sp m8"><span>'+r[0].slice(5)+'/'+r[0].slice(0,4)+'</span><span class="ok">'+fmt(r[1])+'</span><span class="bad">'+fmt(r[2])+'</span><b class="'+(r[1]-r[2]>=0?'ok':'bad')+'">'+fmt(r[1]-r[2])+'</b></div>'}).join('')+'</div>'+
  (list.length?list.map(function(t){return '<div class="card row sp"'+(t.src?'':' data-sw data-swl="deltx" data-i="'+t.id+'"')+'><div class="row" style="flex-wrap:nowrap;gap:10px">'+catIc(t)+'<div><div>'+esc(t.desc||t.cat||'')+'</div><div class="mut">'+fd(t.date)+' · '+esc(t.cat||'')+whoTag(t)+'</div></div></div><div class="row"><b class="'+(t.type==='in'?'ok':'bad')+'">'+(t.type==='in'?'+':'−')+fmt(t.amt)+'</b>'+(t.src?'':'<button class="g sm" data-a="edit" data-t="tx" data-i="'+t.id+'">✎</button><button class="d" data-a="deltx" data-i="'+t.id+'">✕</button>')+'</div></div>'}).join(''):'<div class="empty">אין תנועות בחודש הזה<br><button class="m8" data-a="sheet" data-t="exp">+ הוצאה</button></div>')},
 maaser:function(){var p=sum(S.paid);
@@ -356,7 +369,7 @@ maaser:function(){var p=sum(S.paid);
 var NAV=[['home','home','בית'],['sales','sales','מכירות'],['plus'],['meds','meds','מרשמים'],['fin','fin','כספים']];
 function updTot(){var e=$('#stot');if(e)e.textContent='סה״כ: '+fmt(num('sq')*num('sp'))}
 function snack(msg,pre){undoSnap=pre||null;var e=$('#snack');e.innerHTML='<span>'+esc(msg)+'</span>'+(pre?'<button data-a="undo">בטל</button>':'');e.className='show';clearTimeout(snT);snT=setTimeout(function(){e.className=''},5000)}
-function render(){applyRec();var el=$('#app');el.innerHTML=views[tab]();applyTheme();if(fresh){el.classList.remove('pg');void el.offsetWidth;el.classList.add('pg');fresh=false;window.scrollTo(0,0)}
+function render(){applyRec();var el=$('#app');el.innerHTML=views[tab]();applyTheme();if(fresh){el.classList.remove('pg');void el.offsetWidth;el.classList.add('pg');fresh=false;window.scrollTo(0,scr[tab]||0)}
  updTot();syncRem();$('#hd').innerHTML=hdHtml();
  $('#nav').innerHTML=NAV.map(function(t){return t[0]==='plus'?'<button class="fab" data-a="sheet" aria-label="הוספה">'+ic('plus',26)+'</button>':'<button class="'+(t[0]===tab?'on':'')+'" data-tab="'+t[0]+'">'+ic(t[1])+'<small>'+t[2]+'</small></button>'}).join('');
  $('#ov').innerHTML=ovHtml();if(search&&$('#q'))$('#q').focus();else if((sheet==='exp'||sheet==='inc')&&$('#xa'))$('#xa').focus()}
@@ -365,7 +378,7 @@ addmed:function(){var n=val('mn');if(!n)return;var id=uid();S.meds.push({id:id,n
 qsale:function(){tab='sales';showSale=true},
 qexp:function(){tab='fin'},
 bkx:function(){bkTxt=backupJson();bkMsg='✔ הגיבוי כולל: '+S.tx.length+' עסקאות, '+S.sales.length+' מכירות, '+S.meds.length+' מוצרים, '+S.paid.length+' תשלומי מעשר ('+fmt(sum(S.paid))+'), '+(S.rec||[]).length+' הוצאות קבועות'},
-bki:function(){try{var o=JSON.parse(val('bk'));if(!(o&&o.meds&&o.tx&&o.sales&&o.paid))throw 0;S=o;delete S._meta;if(!S.pct)S.pct=10;if(!S.tpl)S.tpl=[];if(!S.rec)S.rec=[];bkTxt='';bkMsg='✔ הנתונים שוחזרו'}catch(e){bkMsg='הטקסט אינו גיבוי תקין'}},
+bki:function(){try{var o=JSON.parse(val('bk'));if(!(o&&o.meds&&o.tx&&o.sales&&o.paid))throw 0;S=o;delete S._meta;if(!S.pct)S.pct=10;if(!S.tpl)S.tpl=[];if(!S.rec)S.rec=[];if(!S.bud)S.bud={};bkTxt='';bkMsg='✔ הנתונים שוחזרו'}catch(e){bkMsg='הטקסט אינו גיבוי תקין'}},
 goto:function(i,t){tab=t;if(i)openId=i;fresh=true;sheet=null;search=false},
 sheet:function(i,t){sheet=t||'menu';if(sheet==='sale'){sheet=null;tab='sales';showSale=true;fresh=true}else if(sheet==='prod'){sheet=null;tab='meds';showNew=true;fresh=true}else if(sheet==='rx'){sheet=null;tab='meds';showNew=!S.meds.length;openId=S.meds.length?S.meds[0].id:null;fresh=true}},
 closeov:function(){sheet=null;search=false;edit=null},
@@ -396,6 +409,7 @@ osapp:function(){try{Android.openSettings('app')}catch(e){}},
 osnotif:function(){try{Android.openSettings('notif')}catch(e){}},
 updsave:function(){try{Android.setUpdateUrl(val('uu'));updMsg='✔ הכתובת נשמרה'}catch(e){}},
 updcheck:function(){try{updMsg='בודק...';Android.checkUpdate()}catch(e){}},
+updfile:function(){try{updMsg='בחר את קובץ העדכון (.html)';Android.pickUpdate()}catch(e){}},
 updapply:function(){try{Android.applyUpdate()}catch(e){}},
 updapk:function(){try{updMsg='מוריד...';if(Android.installApk)Android.installApk(updApk);else Android.openUrl(updApk)}catch(e){}},
 edit:function(i,t){edit={k:t,id:i};sheet=null;search=false},
@@ -408,6 +422,9 @@ recadd:function(){var a=num('ra'),d=val('rd');if(!a||!d){snack('מלא תיאו�
 recdel:function(i){S.rec=(S.rec||[]).filter(function(r){return r.id!==i})},
 tgcsv:function(){tgMsg='שולח...';tgCls='mut';tgCsv()},
 whof:function(i){S.ui=S.ui||{};S.ui.who=i},
+budset:function(){var a=num('ba');if(!a)return false;S.bud=S.bud||{};S.bud[val('bc')]=a},
+buddel:function(i){delete S.bud[i]},
+wipe:function(){if(!wipeArm){wipeArm=true;return false}wipeArm=false;S={meds:[],sales:[],tx:[],paid:[],pct:10,tpl:[],last:{},rec:[],bud:{},ui:S.ui||{}}},
 tdet:function(){testTxt=val('tt');testRes=testTxt?parseN(testTxt):null},
 tex:function(){testTxt=SAMPLES[tI++%SAMPLES.length];testRes=null},
 tsave:function(){S.tx.push({id:uid(),type:'out',amt:num('ta'),desc:val('td'),cat:val('tc'),date:today()});testRes=null;testTxt=''},
@@ -431,10 +448,10 @@ paym:function(){var a=num('mp');if(a>0){var id=uid();S.paid.push({id:id,amt:a,da
 delpaid:function(i){S.paid=S.paid.filter(function(x){return x.id!==i});S.tx=S.tx.filter(function(t){return t.src!=='p'+i})},
 setpct:function(){var p=num('pc');if(p>0&&p<=100)S.pct=p}
 };
-var DEL={deltx:1,delsale:1,delmed:1,delpaid:1,delrx:1,recdel:1},TOAST={addmed:'המוצר נוסף',addrx:'המרשם נוסף',addsale:'המכירה נרשמה',addtx:'נוסף',paym:'התשלום נרשם',xsave:'נשמר',tpl:'נוסף מתבנית',refill:'המלאי עודכן',reduce:'המלאי עודכן',setpct:'האחוז עודכן',pick:'עודכן',recadd:'נוספה הוצאה קבועה',setnote:'ההערה נשמרה',setov:'התאריך עודכן',clrov:'התאריכים אופסו'};
-function run(a,i,t){try{if(navigator.vibrate)navigator.vibrate(8)}catch(e){}if(a!=='delmed')confirmDel=null;var pre=JSON.stringify(S),r=A[a](i,t);save();render();if(r===false)return;if((DEL[a]||a==='esave')&&pre!==JSON.stringify(S))snack(a==='esave'?'עודכן':'נמחק',pre);else if(TOAST[a])snack(TOAST[a])}
+var DEL={wipe:1,buddel:1,deltx:1,delsale:1,delmed:1,delpaid:1,delrx:1,recdel:1},TOAST={addmed:'המוצר נוסף',addrx:'המרשם נוסף',addsale:'המכירה נרשמה',addtx:'נוסף',paym:'התשלום נרשם',xsave:'נשמר',tpl:'נוסף מתבנית',refill:'המלאי עודכן',reduce:'המלאי עודכן',setpct:'האחוז עודכן',pick:'עודכן',budset:'התקציב נשמר',recadd:'נוספה הוצאה קבועה',setnote:'ההערה נשמרה',setov:'התאריך עודכן',clrov:'התאריכים אופסו'};
+function run(a,i,t){try{if(navigator.vibrate&&!(S.ui&&S.ui.novib))navigator.vibrate(8)}catch(e){}if(a!=='delmed')confirmDel=null;if(a!=='wipe')wipeArm=false;var pre=JSON.stringify(S),r=A[a](i,t);save();render();if(r===false)return;if((DEL[a]||a==='esave')&&pre!==JSON.stringify(S))snack(a==='esave'?'עודכן':'נמחק',pre);else if(TOAST[a])snack(TOAST[a])}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-tab],[data-a]');if(!b)return;
- if(b.dataset.tab){tab=b.dataset.tab;sheet=null;search=false;edit=null;fresh=true;render();return}
+ if(b.dataset.tab){scr[tab]=window.scrollY||0;tab=b.dataset.tab;sheet=null;search=false;edit=null;fresh=true;render();return}
  run(b.dataset.a,b.dataset.i,b.dataset.t)});
 document.addEventListener('touchstart',function(e){swEl=e.target.closest('[data-sw]');sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',function(e){if(!swEl)return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>80&&Math.abs(dy)<40){var a=dx<0?swEl.dataset.swl:swEl.dataset.swr;if(a)run(a,swEl.dataset.i)}swEl=null},{passive:true});
@@ -444,6 +461,7 @@ document.addEventListener('change',function(e){var t=e.target;
  if(t.id==='sp0'){var m=prod(t.value);if(m&&$('#sp'))$('#sp').value=m.price||'';$('#sow').style.display=m?'none':'flex';updTot()}
  if(t.id==='fm'&&t.value){mon=t.value;S.ui={mon:mon};save();render()}
  if(t.id==='tga'){TG.auto=t.checked;tgSave()}
+ if(t.id==='nvb'){S.ui=S.ui||{};S.ui.novib=t.checked;save()}
  if(t.id==='tgn'){TG.notif=t.checked;tgSave();syncRem()}
  if(t.id==='tgcm'){TG.cmds=t.checked;tgSave()}
  if(t.id==='ft')$('#fc').innerHTML=opts(t.value==='in'?INC:EXP)});

@@ -64,6 +64,9 @@ class MainActivity : Activity() {
                     }
                 }.start()
             }
+            @JavascriptInterface fun pickUpdate() {
+                runOnUiThread { startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE), 77) }
+            }
         }, "Android")
         w.webViewClient = object : WebViewClient() {
             override fun onPageFinished(v: WebView, u: String) { loaded = true; push() }
@@ -81,6 +84,19 @@ class MainActivity : Activity() {
         if (useWeb && !pf.getBoolean("bootok", true)) { f.delete(); pf.edit().putInt("webv", 0).apply(); useWeb = false }
         if (useWeb) pf.edit().putBoolean("bootok", false).apply()
         w.loadUrl(if (useWeb) "file://" + f.absolutePath else "file:///android_asset/index.html")
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(req: Int, res: Int, data: Intent?) {
+        super.onActivityResult(req, res, data)
+        val uri = data?.data
+        if (req == 77 && res == RESULT_OK && uri != null) {
+            Thread {
+                val r = try { Updater.applyLocal(this, contentResolver.openInputStream(uri)!!.use { it.readBytes() }) }
+                        catch (e: Exception) { org.json.JSONObject().put("status", "error").put("msg", "קריאת הקובץ נכשלה") }
+                runOnUiThread { w.evaluateJavascript("if(window.onUpdate)onUpdate(" + r.toString() + ")", null) }
+            }.start()
+        }
     }
 
     override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); w.saveState(o) }

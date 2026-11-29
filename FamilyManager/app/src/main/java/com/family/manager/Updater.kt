@@ -7,8 +7,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 
-const val WEB_V = 7
-const val APK_V = 7
+const val WEB_V = 8
+const val APK_V = 8
 
 object Updater {
     fun webFile(c: Context) = File(c.filesDir, "web/index.html")
@@ -22,6 +22,18 @@ object Updater {
         val cn = URL(u).openConnection() as HttpURLConnection
         cn.connectTimeout = 10000; cn.readTimeout = 20000
         return cn.inputStream.use { it.readBytes() }
+    }
+
+    fun applyLocal(c: Context, b: ByteArray): JSONObject {
+        val r = JSONObject(); val t = String(b)
+        val m = Regex("var WEBV=(\\d+)").find(t)
+        if (b.size < 10000 || m == null || !t.contains("</html>") || !t.contains("id=\"app\""))
+            return r.put("status", "error").put("msg", "זה לא קובץ עדכון של האפליקציה")
+        val v = m.groupValues[1].toInt()
+        if (v <= webVersion(c)) return r.put("status", "error").put("msg", "הקובץ (גרסה $v) אינו חדש מהגרסה המותקנת (${webVersion(c)})")
+        val f = webFile(c); f.parentFile?.mkdirs(); f.writeBytes(b)
+        c.getSharedPreferences("fm", 0).edit().putInt("webv", v).apply()
+        return r.put("status", "ready").put("version", v)
     }
 
     fun check(c: Context): JSONObject {
