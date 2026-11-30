@@ -7,8 +7,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 
-const val WEB_V = 8
-const val APK_V = 8
+const val WEB_V = 12
+const val APK_V = 9
 
 object Updater {
     fun webFile(c: Context) = File(c.filesDir, "web/index.html")

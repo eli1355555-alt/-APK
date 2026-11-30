@@ -99,6 +99,11 @@ class MainActivity : Activity() {
         }
     }
 
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        w.evaluateJavascript("(window.goBack&&goBack())?'1':'0'") { r -> if (r != "\"1\"") finish() }
+    }
+
     override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); w.saveState(o) }
 
     override fun onResume() {
