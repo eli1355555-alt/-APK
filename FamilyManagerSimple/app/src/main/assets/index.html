@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e40af">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>ניהול כספי הבית</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#6b7385;--ac:#2f6fed;--ok:#1f9d63;--bad:#d64545;--warn:#d98a00;--bd:#e3e6ec}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12151c;--card:#1b202b;--tx:#eceff5;--mut:#9aa3b5;--ac:#6d9cff;--ok:#4cc790;--bad:#ff7a7a;--warn:#f0b43c;--bd:#2c3342}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12151c;--card:#1b202b;--tx:#eceff5;--mut:#9aa3b5;--ac:#6d9cff;--ok:#4cc790;--bad:#ff7a7a;--warn:#f0b43c;--bd:#2c3342}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;padding-bottom:78px}
+main{max-width:640px;margin:0 auto;padding:14px}
+h2{font-size:18px;margin:6px 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{justify-content:space-between}
+.m8{margin-top:8px}
+input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px;flex:1;min-width:90px}
+label.f{display:flex;flex-direction:column;gap:4px;flex:1;color:var(--mut);font-size:13px}
+button{font:inherit;border:0;border-radius:10px;padding:9px 13px;background:var(--ac);color:#fff;cursor:pointer}
+button.g{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+button.d{background:transparent;color:var(--bad);padding:4px 8px}
+.chip{padding:6px 11px;border-radius:20px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:13px}
+.chip.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.chip.late{border-color:var(--bad);color:var(--bad)}
+.big{font-size:26px;font-weight:700}
+.mut{color:var(--mut);font-size:13px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bar{height:8px;border-radius:4px;background:var(--ac);margin-top:3px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;color:var(--mut);padding:6px 2px;font-size:12px;border-radius:8px}
+nav button.on{color:var(--ac);font-weight:700}
+nav span{display:block;font-size:20px}
+.sec{font-weight:700;margin:14px 0 6px}
+.card{box-shadow:0 1px 3px rgba(0,0,0,.06)}
+button:active{transform:scale(.97)}
+h2{font-size:20px}
+.hero{background:linear-gradient(135deg,var(--ac),#7a4fd6);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
+.hb{background:rgba(255,255,255,.22);color:#fff;flex:1}
+nav button.on span{transform:scale(1.18)}
+textarea{width:100%}
+.empty{text-align:center;color:var(--mut);padding:16px}
+body{font-size:15px;padding-bottom:92px}
+.card{border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+button{min-height:44px}
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:var(--bg);max-width:640px;margin:0 auto}
+.ib{background:transparent;color:var(--tx);padding:8px;position:relative;min-width:44px}.ib.on{color:var(--ac)}
+.bdg{position:absolute;top:2px;left:2px;background:var(--bad);color:#fff;font-size:10px;font-style:normal;border-radius:9px;min-width:16px;padding:0 4px;line-height:16px}
+nav{align-items:flex-end}nav button{min-height:52px}nav small{display:block;font-size:11px;margin-top:2px}nav button svg{display:block;margin:0 auto}
+.fab{flex:0 0 56px!important;width:56px;height:56px;min-height:56px!important;border-radius:50%!important;margin:0 6px;transform:translateY(-14px);background:var(--ac)!important;color:#fff!important;box-shadow:0 4px 12px rgba(0,0,0,.25);padding:0!important}
+.sm{padding:6px 12px;min-height:36px;font-size:13px}
+.item{padding:10px 0;border-top:1px solid var(--bd)}.item:first-of-type{border-top:0}
+.qa{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}.qa button{padding:8px 2px;font-size:12px;min-height:52px;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.bd{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:19;animation:fi .2s}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-radius:20px 20px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:88%;overflow:auto;animation:up .22s ease;box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+.sheet.full{top:0;border-radius:0;max-height:none;padding-top:calc(14px + env(safe-area-inset-top,0px))}
+.grip{width:40px;height:4px;border-radius:2px;background:var(--bd);margin:0 auto 10px}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fi{from{opacity:0}}
+.pg{animation:fi .18s}
+#snack{position:fixed;left:12px;right:12px;bottom:88px;z-index:30;background:#262b36;color:#fff;border-radius:12px;padding:6px 14px;display:none;justify-content:space-between;align-items:center}#snack.show{display:flex;animation:up .2s}#snack button{background:transparent;color:#8fb3ff;padding:4px 8px}
+.chart{display:flex;gap:6px;align-items:flex-end;margin-top:12px}.col{flex:1;text-align:center;cursor:pointer;opacity:.55}.col.sel{opacity:1}.bars{height:90px;display:flex;gap:2px;align-items:flex-end;justify-content:center}.bars i{width:40%;max-width:12px;border-radius:3px 3px 0 0;min-height:2px}.col span{font-size:11px;color:var(--mut)}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:8px}.cd{padding:6px 0;border-radius:10px;font-size:13px;cursor:pointer}.cd.sel{background:var(--ac);color:#fff}.cd.t{border:1px solid var(--ac)}.dots{height:6px;display:flex;gap:2px;justify-content:center;margin-top:2px}.dots i{width:5px;height:5px;border-radius:50%}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+html{-webkit-text-size-adjust:100%}*{-webkit-tap-highlight-color:transparent}
+body{font-variant-numeric:tabular-nums;line-height:1.45}
+main{padding:12px 14px}
+h2{font-size:22px;letter-spacing:-.2px;margin:10px 4px 12px}
+.card{padding:16px;border-radius:18px;border-color:transparent;box-shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card{border-color:var(--bd);box-shadow:none}}
+:root[data-theme="dark"] .card{border-color:var(--bd);box-shadow:none}
+.big{font-size:30px;letter-spacing:-.5px;line-height:1.2}
+input,select,textarea{border-radius:12px;background:var(--card);padding:11px 12px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(47,111,237,.22)}
+button{border-radius:12px;font-weight:600;user-select:none;transition:transform .08s,opacity .15s}
+button.g{background:var(--card)}
+.chip{font-weight:600}
+nav,header{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+nav{background:rgba(255,255,255,.88)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) nav{background:rgba(27,32,43,.88)}}
+:root[data-theme="dark"] nav{background:rgba(27,32,43,.88)}
+.item{padding:12px 0}
+.qa button{border-radius:14px}
+.sheet{border-radius:24px 24px 0 0}
+.mut{line-height:1.5}
+
+/* ===== visual refresh v6 ===== */
+:root{--bg:#f4f5f8;--card:#ffffff;--tx:#12161f;--mut:#667085;--ac:#2f55d4;--on-ac:#fff;--ok:#12875a;--bad:#d92d20;--warn:#b54708;--bd:#e5e8ee;--brand:#1e3a8a;--ac-soft:rgba(47,85,212,.10);--ok-soft:rgba(18,135,90,.12);--bad-soft:rgba(217,45,32,.10);--warn-soft:rgba(181,71,8,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1017;--card:#171c26;--tx:#e8ecf3;--mut:#97a1b3;--ac:#7ea0ff;--on-ac:#0b1220;--ok:#3ccf98;--bad:#ff8c82;--warn:#f3b64a;--bd:#262d3a;--brand:#243a7c;--ac-soft:rgba(126,160,255,.16);--ok-soft:rgba(60,207,152,.16);--bad-soft:rgba(255,140,130,.15);--warn-soft:rgba(243,182,74,.16)}}
+:root[data-theme="dark"]{--bg:#0d1017;--card:#171c26;--tx:#e8ecf3;--mut:#97a1b3;--ac:#7ea0ff;--on-ac:#0b1220;--ok:#3ccf98;--bad:#ff8c82;--warn:#f3b64a;--bd:#262d3a;--brand:#243a7c;--ac-soft:rgba(126,160,255,.16);--ok-soft:rgba(60,207,152,.16);--bad-soft:rgba(255,140,130,.15);--warn-soft:rgba(243,182,74,.16)}
+body{font-family:"Heebo","Assistant","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:15px;background:var(--bg);color:var(--tx)}
+h2{font-size:23px;font-weight:700}
+.card{border-radius:20px;padding:16px;margin-bottom:12px}
+.mut{color:var(--mut)}
+.sec{font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.4px;margin:16px 0 6px}
+input,select,textarea{background:var(--bg);border:1px solid var(--bd);color:var(--tx);font-family:inherit}
+input::placeholder,textarea::placeholder{color:var(--mut);opacity:.7}
+button{background:var(--ac);color:var(--on-ac);font-family:inherit}
+button.g{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+button.d{background:transparent;color:var(--bad);border:0}
+.chip{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.chip.on{background:var(--ac);color:var(--on-ac);border-color:var(--ac)}
+.chip.late{background:var(--bad-soft);border-color:transparent;color:var(--bad)}
+.sum{background:var(--brand);color:#fff;border-color:transparent}
+.sum .mut{color:rgba(255,255,255,.72)}
+.sum .ok{color:#8ff0bd}.sum .bad{color:#ffb3ab}
+.sum .big{color:#fff;font-size:34px}
+.sum .grid2{border-top:1px solid rgba(255,255,255,.18);padding-top:12px}
+.av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;flex:none}
+.av.in{background:var(--ok-soft)}.av.out{background:var(--bad-soft)}
+.prog{height:8px;border-radius:99px;background:var(--bd);overflow:hidden}
+.prog i{display:block;height:100%;border-radius:99px;background:var(--ok);transition:width .4s}
+.bar{height:8px;border-radius:99px;background:var(--ac)}
+.qa button{background:var(--card);color:var(--tx);border:1px solid var(--bd);white-space:normal;line-height:1.25;font-weight:600}
+.qgrid button{font-size:15px;padding:14px 8px}
+nav{background:var(--card);border-top:1px solid var(--bd)}
+nav button{color:var(--mut);border-radius:14px;font-weight:600}
+nav button.on{color:var(--ac);background:var(--ac-soft)}
+.fab{background:var(--ac)!important;color:var(--on-ac)!important;box-shadow:0 6px 16px rgba(47,85,212,.35)}
+header{background:var(--bg)}
+header b{font-weight:700;letter-spacing:-.2px}
+.sheet{background:var(--card)}
+.bd{background:rgba(10,14,22,.5)}
+#snack{background:var(--tx);color:var(--bg)}#snack button{color:var(--ac)}
+.empty{background:var(--card);border-radius:18px;padding:28px 16px;border:1px dashed var(--bd)}
+.cd.sel{background:var(--ac);color:var(--on-ac)}
+.col.sel .bars i{filter:saturate(1.2)}
+.item{border-top:1px solid var(--bd)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.fold{padding:12px 16px}.fh{display:flex;justify-content:space-between;align-items:center;cursor:pointer;min-height:30px}.fh b{font-size:16px}.chev{color:var(--mut);font-size:18px;line-height:1}.fold .fb{margin-top:10px}
+.ck{width:26px;height:26px;border-radius:8px;border:2px solid var(--bd);display:grid;place-items:center;flex:none;color:#fff;font-weight:700;font-size:15px}.ck.on{background:var(--ok);border-color:var(--ok)}
+</style>
+</head>
+<body>
+<header id="hd"></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="ov"></div><div id="snack"></div>
+<script>
+var K='famapp1',tab='home',S=load();
+function stripBiz(o){var sid={};(o.sales||[]).forEach(function(s){sid[s.id]=1});(o.tx||[]).forEach(function(t){if(t.src&&sid[t.src])delete t.src});delete o.sales;delete o.meds;return o}
+function load(){var d={tx:[],paid:[],pct:10,tpl:[],last:{},rec:[],bud:{},shop:[],sh:{}};try{var r=localStorage.getItem(K);if(!r&&window.Android&&Android.loadData)r=Android.loadData()||null;if(r){var o=JSON.parse(r);for(var k in d)if(o[k]==null)o[k]=d[k];return stripBiz(o)}}catch(e){}return d}
+function save(){stampChanges();persist()}
+function persist(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}try{if(window.Android&&Android.saveData)Android.saveData(JSON.stringify(S))}catch(e){}if(typeof TG!=='undefined'&&(TG.auto||TG.sync)&&TG.token&&TG.chat){clearTimeout(tgT);tgT=setTimeout(TG.sync?syncNow:tgSend,15000)}}
+var $=function(s){return document.querySelector(s)};
+var uid=function(){return Math.random().toString(36).slice(2,9)};
+function today(){var d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+var mon=today().slice(0,7),testRes=null,testTxt='',tI=0,bkTxt='',bkMsg='';
+if(S.ui&&S.ui.mon)mon=S.ui.mon;
+var sheet=null,search=false,fresh=false,confirmDel=null,chPer=6,chSel='',calM=today().slice(0,7),calD=today(),undoSnap=null,snT=0,swEl=null,sx=0,sy=0,edit=null,scr={},wipeArm=false,focusShop=false;
+var INC=['משכורת','מתנה','אחר'],EXP=['כללי','מזון','דיור','תחבורה','בריאות','חינוך','אחר'];
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function fmt(n){return '₪'+Number(n||0).toLocaleString('he-IL',{maximumFractionDigits:2})}
+function fd(d){return d.split('-').reverse().join('/')}
+function val(i){var e=$('#'+i);return e?e.value.trim():''}
+function num(i){return parseFloat(val(i))||0}
+function sum(a){return a.reduce(function(x,t){return x+t.amt},0)}
+function opts(a){return a.map(function(c){return '<option>'+c+'</option>'}).join('')}
+function mTx(m,type){return S.tx.filter(function(t){return t.type===type&&t.date.slice(0,7)===m})}
+function taxable(){return sum(S.tx.filter(function(t){return t.type==='in'&&!t.noM}))}
+function owed(){return taxable()*S.pct/100-sum(S.paid)}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function addD(x,n){var p=x.split('-').map(Number);return iso(new Date(p[0],p[1]-1,p[2]+n))}
+function addM3(x,n){var p=x.split('-').map(Number),t=new Date(p[0],p[1]-1+(n||3),1);t.setDate(Math.min(p[2],new Date(t.getFullYear(),t.getMonth()+1,0).getDate()));return iso(t)}
+function bars(list){var o={},mx=0;list.forEach(function(t){o[t.cat||'אחר']=(o[t.cat||'אחר']||0)+t.amt});for(var k in o)mx=Math.max(mx,o[k]);
+ return Object.keys(o).sort(function(a,b){return o[b]-o[a]}).map(function(k){return '<div style="margin-top:6px"><div class="row sp"><span>'+esc(k)+'</span><b>'+fmt(o[k])+'</b></div><div class="bar" style="width:'+Math.round(o[k]/mx*100)+'%"></div></div>'}).join('')||'<div class="mut">אין נתונים</div>'}
+
+var AMT=/(?:₪\s*(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?))|(?:(\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\s*(?:₪|ש"ח|ש״ח|שח|ILS|NIS))/,PAYW=/חויבת|חיוב|עסקה|תשלום|רכישה|שילמת|שולם|בוצע|payment|paid|charged|purchase/i,SKIPW=/זיכוי|החזר|קיבלת|התקבל|refund|received/i,MERW=/(?:בבית העסק|בבית עסק|אצל|ב-)\s*([^,.\d₪\n]{2,30})/;
+var SAMPLES=['שילמת ₪45.90 ב-שופרסל דיל באמצעות Google Wallet','חויבת בסך 120.00 ש"ח בבית עסק סופר פארם','התשלום בסך ₪80 בוצע בהצלחה','קיבלת זיכוי של ₪50 מהחנות','היי, נפגשים ב-8?'];
+function parseN(t){if(!PAYW.test(t))return{ok:false,why:'לא נמצאו מילות תשלום (חויבת, תשלום, עסקה...)'};if(SKIPW.test(t))return{ok:false,why:'נראה כזיכוי או הכנסה'};
+ var m=AMT.exec(t);if(!m)return{ok:false,why:'לא נמצא סכום ב-₪'};var a=parseFloat((m[1]||m[2]).replace(/,/g,'')),mm=MERW.exec(t);return{ok:true,a:a,mer:mm?mm[1].split(/\s+(?:באמצעות|בכרטיס|דרך|בסך)\s*/)[0].trim():''}}
+function testCard(){var r=testRes,h='<div class="card"><b>🧪 בדיקת זיהוי הוצאה</b><div class="mut m8">הדבק טקסט של התראה או SMS ותראה מה האפליקציה הייתה מזהה.</div><label class="f m8">טקסט ההתראה<textarea id="tt" rows="3" style="font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px">'+esc(testTxt)+'</textarea></label><div class="row m8"><button data-a="tdet">זהה</button><button class="g" data-a="tex">דוגמה</button></div>';
+ if(r){if(!r.ok)h+='<div class="m8 bad">לא זוהה כהוצאה: '+r.why+'</div>';else h+='<div class="card m8" style="border-color:var(--ok)"><b class="ok">✔ זוהתה הוצאה</b><label class="f m8">סכום<input id="ta" type="number" value="'+r.a+'"></label><label class="f m8">על מה ההוצאה?<input id="td" value="'+esc(r.mer)+'"></label><label class="f m8">קטגוריה<select id="tc">'+opts(EXP)+'</select></label><div class="row m8"><button data-a="tsave">שמירה כהוצאה</button><button class="g" data-a="tno">זו לא הוצאה</button></div></div>'}
+ return h+'</div>'}
+function syncRem(){try{if(window.Android){Android.setReminders('');Android.setTelegram(TG.token||'',TG.chat||'',!!TG.notif)}}catch(e){}}
+function backupCard(){return '<div class="card"><b>⚙️ גיבוי ושחזור</b><div class="mut m8">יוצרים גיבוי, מעתיקים את הטקסט ושומרים אותו (למשל בהודעה לעצמך). לשחזור מדביקים אותו כאן.</div><textarea id="bk" rows="2" onfocus="this.select()" style="font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px;margin-top:8px">'+esc(bkTxt)+'</textarea><div class="row m8"><button data-a="bkx">יצירת גיבוי</button><button class="g" data-a="bki">שחזור מהטקסט</button></div>'+(bkMsg?'<div class="m8 '+(bkMsg.indexOf('✔')===0?'ok':'bad')+'">'+bkMsg+'</div>':'')+'</div>'}
+var PI={cart:'M6 6h15l-1.5 9H7.5zM6 6L5 3H2M9 20.5h.01M18 20.5h.01',home:'M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',fin:'M3 17l6-6 4 4 8-8M15 7h6v6',more:'M5 12h.01M12 12h.01M19 12h.01',plus:'M12 5v14M5 12h14',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0'};
+function ic(n,z){z=z||22;return '<svg width="'+z+'" height="'+z+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+PI[n]+'"/></svg>'}
+function pad(n){return String(n).padStart(2,'0')}
+function addMo(m,n){var d=new Date(+m.slice(0,4),+m.slice(5)-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)}
+function mname(m){return new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleDateString('he-IL',{month:'long',year:'numeric'})}
+function optsSel(a,sel){return a.map(function(c){return '<option'+(c===sel?' selected':'')+'>'+c+'</option>'}).join('')}
+function recentDesc(inc){var o=[];S.tx.filter(function(t){return t.type===(inc?'in':'out')&&t.desc&&!t.src}).slice(-30).forEach(function(t){if(o.indexOf(t.desc)<0)o.push(t.desc)});return o.slice(-8)}
+var KW=[['מזון',/סופר|שופרסל|רמי לוי|מסעדה|קפה|פיצה|מכולת|וולט|מאפה/],['תחבורה',/דלק|פז|סונול|חניה|רכבת|אוטובוס|גט|מונית/],['בריאות',/סופר פארם|בית מרקחת|רופא|קופת חולים|מכבי|כללית/],['דיור',/ארנונה|חשמל|מים|שכר דירה|גז|ועד בית/],['חינוך',/גן|בית ספר|שיעור|חוג/]];
+function topCats(l,n){var o={};l.forEach(function(t){var k=t.cat||'אחר';o[k]=(o[k]||0)+t.amt});return Object.keys(o).sort(function(a,b){return o[b]-o[a]}).slice(0,n).map(function(k){return '<div class="row sp"><span>'+esc(k)+'</span><b>'+fmt(o[k])+'</b></div>'}).join('')||'<div class="mut">אין הוצאות בחודש זה</div>'}
+function attnList(){var o=[],t=today();
+ if(owed()>0)o.push({txt:'מעשר לתשלום: '+fmt(owed()),lab:'למעשרות',a:'goto',t:'maaser'});budAlerts(o);if(updReady)o.push({txt:'עדכון לאפליקציה מוכן',lab:'החל',a:'updapply'});if(updApk)o.push({txt:'יש גרסת אפליקציה חדשה (APK)',lab:'הורד',a:'updapk'});return o}
+function itemRow(x){return '<div class="row sp item"><span>'+esc(x.txt)+'</span><button class="g sm" data-a="'+x.a+'"'+(x.i?' data-i="'+x.i+'"':'')+(x.t?' data-t="'+x.t+'"':'')+'>'+x.lab+'</button></div>'}
+function chartHtml(){var ms=[],c=today().slice(0,7),mx=1;for(var k=chPer-1;k>=0;k--){var m=addMo(c,-k);ms.push([m,sum(mTx(m,'in')),sum(mTx(m,'out'))])}
+ ms.forEach(function(r){mx=Math.max(mx,r[1],r[2])});var r=ms.filter(function(x){return x[0]===chSel})[0]||ms[ms.length-1],pn=sum(mTx(addMo(r[0],-1),'in'))-sum(mTx(addMo(r[0],-1),'out')),n=r[1]-r[2];
+ return '<div class="card"><div class="row sp"><b>מגמה חודשית</b><div class="row">'+[3,6,12].map(function(x){return '<button class="chip'+(x===chPer?' on':'')+'" data-a="chper" data-i="'+x+'">'+x+' חו׳</button>'}).join('')+'</div></div><div class="chart">'+ms.map(function(x){return '<div class="col'+(x[0]===r[0]?' sel':'')+'" data-a="chsel" data-i="'+x[0]+'"><div class="bars"><i style="height:'+x[1]/mx*100+'%;background:var(--ok)"></i><i style="height:'+x[2]/mx*100+'%;background:var(--bad)"></i></div><span>'+x[0].slice(5)+'</span></div>'}).join('')+'</div>'+
+ '<div class="m8"><b>'+mname(r[0])+'</b><div class="row sp mut"><span>הכנסות '+fmt(r[1])+'</span><span>הוצאות '+fmt(r[2])+'</span></div><div class="mut">נטו '+fmt(n)+' · לעומת החודש הקודם '+(n-pn>=0?'+':'−')+fmt(Math.abs(n-pn))+'</div><div class="mut" style="margin-top:8px">קטגוריות מובילות</div>'+topCats(mTx(r[0],'out'),3)+'</div></div>'}
+function srHtml(q){q=q.trim().toLowerCase();if(!q)return '<div class="empty">חפש עסקאות</div>';var r=[];
+ S.tx.forEach(function(t){if(((t.desc||'')+' '+(t.cat||'')).toLowerCase().indexOf(q)>=0)r.push(['tx',t.id,fd(t.date)+' · '+(t.desc||t.cat),(t.type==='in'?'+':'−')+fmt(t.amt)])});
+ return r.length?r.slice(0,30).map(function(x){return '<div class="row sp item" data-a="go" data-t="'+x[0]+'" data-i="'+x[1]+'"><span>'+esc(x[2])+'</span><b>'+esc(x[3])+'</b></div>'}).join(''):'<div class="empty">לא נמצאו תוצאות</div>'}
+function ovHtml(){
+ if(edit)return editHtml();
+ if(search)return '<div class="bd" data-a="closeov"></div><div class="sheet full"><div class="row"><input id="q" placeholder="חיפוש עסקאות..."><button class="g" data-a="closeov">סגור</button></div><div id="sr" class="m8">'+srHtml('')+'</div></div>';
+ if(!sheet)return '';var h='<div class="bd" data-a="closeov"></div><div class="sheet"><div class="grip"></div>';
+ if(sheet==='menu')h+='<b>פעולה חדשה</b><div class="qgrid">'+[['exp','💸 הוצאה'],['inc','💰 הכנסה'],['shop','🛒 קנייה']].map(function(x){return '<button class="g" data-a="sheet" data-t="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+ else{var inc=sheet==='inc',L=S.last||{};
+  h+='<b>'+(inc?'הכנסה חדשה':'הוצאה חדשה')+'</b>'+(!inc&&(S.tpl||[]).length?'<div class="row m8">'+S.tpl.map(function(x,k){return '<button class="chip" data-a="tpl" data-i="'+k+'">'+esc(x.desc)+' · '+fmt(x.amt)+'</button>'}).join('')+'</div>':'')+
+  '<label class="f m8">סכום (₪)<input id="xa" type="number" inputmode="decimal"></label><label class="f m8">תיאור<input id="xd" list="dl"></label><datalist id="dl">'+recentDesc(inc).map(function(d){return '<option value="'+esc(d)+'">'}).join('')+'</datalist><div class="row m8"><label class="f">קטגוריה<select id="xc">'+optsSel(inc?INC:EXP,L[inc?'ci':'co'])+'</select></label><label class="f">תאריך<input id="xdt" type="date" value="'+today()+'"></label></div><label class="f m8">או קטגוריה חדשה (לא חובה)<input id="xnc"></label><label class="f m8">של מי?<select id="xw">'+whoOpts(L.who||'s')+'</select></label>'+
+  (inc?'<label class="m8" style="display:block"><input id="xnm" type="checkbox" checked style="min-width:0"> חייב במעשר</label>':'<label class="m8" style="display:block"><input id="xtp" type="checkbox" style="min-width:0"> שמור כתבנית לשימוש חוזר</label>')+'<div class="row m8"><button data-a="xsave">שמירה</button><button class="g" data-a="closeov">ביטול</button></div>'}
+ return h+'</div>'}
+function hdHtml(){var n=attnList().length;return '<b style="font-size:17px">ניהול כספי הבית</b><div class="row" style="gap:2px"><button class="ib" data-a="goto" data-t="shop" aria-label="רשימת קניות">'+ic('cart')+'</button><button class="ib" data-a="srch" aria-label="חיפוש">'+ic('search')+'</button><button class="ib" data-a="goto" data-t="attn" aria-label="דורש טיפול">'+ic('bell')+(n?'<i class="bdg">'+n+'</i>':'')+'</button><button class="ib'+(tab==='more'?' on':'')+'" data-a="goto" data-t="more" aria-label="עוד">'+ic('more')+'</button></div>'}
+var TG=(function(){try{return JSON.parse(localStorage.getItem('fmtg'))||{}}catch(e){return{}}})(),tgMsg='',tgCls='',tgT=0;
+function tgSave(){try{localStorage.setItem('fmtg',JSON.stringify(TG))}catch(e){}}
+function tgRead(){if($('#tgt')){TG.token=val('tgt');TG.chat=val('tgc');tgSave()}}
+function tgSet(m,c){tgMsg=m;tgCls=c;bgRender()}
+function tgErr(e){var m=e&&e.message||'שגיאה';tgSet('שגיאה: '+(m==='Failed to fetch'||m==='Load failed'?'אין חיבור, או שהתכונה זמינה רק באפליקציה המותקנת':m),'bad')}
+function tgGet(method,params){return fetch('https://api.telegram.org/bot'+TG.token+'/'+method+(params?'?'+new URLSearchParams(params):'')).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.description||'שגיאה');return j})}
+function tgSend(){if(!TG.token||!TG.chat){tgSet('חסרים טוקן או Chat ID','bad');return}
+ var fd=new FormData();fd.append('chat_id',TG.chat);fd.append('caption','גיבוי FamilyManager '+new Date().toLocaleString('he-IL'));fd.append('document',new Blob([backupJson()],{type:'application/json'}),'familymanager-backup.json');
+ return fetch('https://api.telegram.org/bot'+TG.token+'/sendDocument',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.description||'שגיאה');var id=j.result.message_id,old=TG.msg;TG.msg=id;TG.last=Date.now();tgSave();
+  return tgGet('pinChatMessage',{chat_id:TG.chat,message_id:id,disable_notification:'true'}).then(function(){if(old)tgGet('deleteMessage',{chat_id:TG.chat,message_id:old}).catch(function(){})})}).then(function(){tgSet('✔ הגיבוי נשלח ('+new Date().toLocaleTimeString('he-IL')+')','ok')}).catch(tgErr)}
+function tgPull(){if(!TG.token||!TG.chat){tgSet('חסרים טוקן או Chat ID','bad');return}
+ return tgGet('getChat',{chat_id:TG.chat}).then(function(j){var pm=j.result.pinned_message;if(!pm||!pm.document)throw new Error('לא נמצא גיבוי נעוץ בצ׳אט. שלח קודם גיבוי');return tgGet('getFile',{file_id:pm.document.file_id})})
+ .then(function(j){return fetch('https://api.telegram.org/file/bot'+TG.token+'/'+j.result.file_path)}).then(function(r){return r.json()}).then(function(o){if(!(o&&o.tx&&o.paid))throw new Error('הקובץ אינו גיבוי תקין');var pre=JSON.stringify(S);S=stripBiz(o);delete S._meta;lastSnap=snapOf();if(!S.pct)S.pct=10;if(!S.tpl)S.tpl=[];if(!S.rec)S.rec=[];if(!S.bud)S.bud={};if(!S.shop)S.shop=[];if(!S.last)S.last={};save();tgMsg='✔ הנתונים נמשכו מטלגרם';tgCls='ok';render();snack('הנתונים נמשכו מטלגרם',pre)}).catch(tgErr)}
+var tgBusy=false,TGHELP='פקודות:\nהוצאה 50 שופרסל בעל (בסוף אפשר: בעל / אשה / משותף)\nהכנסה 900 משכורת\nיתרה · דורש טיפול · גיבוי\n/today · /budget · /balance\nקנה חלב 2 · קניות (רשימת קניות)';
+function tgPost(m,o){return fetch('https://api.telegram.org/bot'+TG.token+'/'+m,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}).then(function(r){return r.json()})}
+function tgText(t){return tgPost('sendMessage',{chat_id:TG.chat,text:t})}
+function sumText(){var c=today().slice(0,7),I=sum(mTx(c,'in')),E=sum(mTx(c,'out'));return 'סיכום '+mname(c)+'\nהכנסות: '+fmt(I)+'\nהוצאות: '+fmt(E)+'\nנטו: '+fmt(I-E)+'\nמעשר: שולם '+fmt(sum(S.paid))+' · נותר '+fmt(Math.max(owed(),0))}
+function attnText(){var al=attnList();return al.length?'🔔 דורש טיפול:\n'+al.map(function(x){return '• '+x.txt}).join('\n'):'✓ הכול מטופל'}
+function tgCmd(t){t=t.trim();var m,out='',wm=t.match(/\s+(בעל|אשה|משותף)$/),who=wm?({'בעל':'h','אשה':'w','משותף':'s'})[wm[1]]:'';if(wm)t=t.replace(/\s+(בעל|אשה|משותף)$/,'');
+ if(/^(עזרה|help|\/start|\/help)$/i.test(t))out=TGHELP;
+ else if(/^(יתרה|סיכום|\/balance|\/summary)$/.test(t))out=sumText();
+ else if(/^(דורש טיפול|התראות)$/.test(t))out=attnText();
+ else if(/^(היום|\/today)$/.test(t))out=todayText();else if(/^(תקציב|\/budget)$/.test(t))out=budText();
+ else if(t==='גיבוי'){return tgSend()}else if(/^(קניות|\/list)$/.test(t))out=shopText();else if(m=t.match(/^קנה\s+(.+)$/)){var r0=shopAdd(m[1]);out=r0===true?'🛒 נוסף לרשימה: '+m[1]:'כבר ברשימה'}
+ else if(m=t.match(/^(?:הכנסה|\+)\s*(\d+(?:\.\d+)?)\s*(.*)$/)){var c1=/משכורת/.test(m[2])?'משכורת':'אחר';S.tx.push({id:uid(),type:'in',amt:+m[1],desc:m[2],cat:c1,date:today(),who:who});out='✔ נרשמה הכנסה '+fmt(+m[1])+(m[2]?' · '+m[2]:'')}
+ else if(m=(t.match(/^(?:הוצאה|-)\s*(\d+(?:\.\d+)?)\s*(.*)$/)||t.match(/^(\d+(?:\.\d+)?)\s+(.+)$/))){var c2='כללי';KW.forEach(function(k){if(k[1].test(m[2]))c2=k[0]});S.tx.push({id:uid(),type:'out',amt:+m[1],desc:m[2],cat:c2,date:today(),who:who});out='✔ נרשמה הוצאה '+fmt(+m[1])+(m[2]?' · '+m[2]:'')+' ('+c2+')'}
+ else out='לא הבנתי. שלח "עזרה".';
+ return tgText(out)}
+function tgNotify(){var al=attnList(),t=today(),k=TG.sentK||[],fr=TG.sentD!==t?al:al.filter(function(x){return k.indexOf(x.txt)<0});TG.sentD=t;TG.sentK=al.map(function(x){return x.txt});tgSave();if(!fr.length)return;return tgText('🔔 דורש טיפול:\n'+fr.map(function(x){return '• '+x.txt}).join('\n'))}
+function tgPoll(){if(document.hidden||tgBusy||!TG.token||!TG.chat)return;tgBusy=true;var ch=false;
+ var p=TG.cmds?tgGet('getUpdates',{offset:TG.off||0}).then(function(r){var ps=[];(r.result||[]).forEach(function(u){TG.off=u.update_id+1;var m=u.message;if(m&&m.text&&String(m.chat.id)===TG.chat){ps.push(tgCmd(m.text));ch=true}});tgSave();return Promise.all(ps)}):Promise.resolve();
+ return p.then(function(){if(TG.notif)return tgNotify()}).then(tgWeekly).then(function(){if(TG.sync)return syncNow()}).then(function(){if(ch){save();bgRender()}}).catch(function(){}).then(function(){tgBusy=false})}
+function tgConnect(){tgRead();if(!TG.token){tgSet('הדבק את הטוקן','bad');return}
+ tgGet('getMe').then(function(j){TG.bot=j.result.username;tgSave();return tgGet('getUpdates')}).then(function(r){var all=r.result||[],u=all.filter(function(x){return x.message});if(all.length)TG.off=all[all.length-1].update_id+1;
+  if(!u.length){tgSet('הטוקן תקין (@'+TG.bot+'). שלח הודעה כלשהי לבוט ולחץ "חיבור" שוב','mut');return}
+  TG.chat=String(u[u.length-1].message.chat.id);tgSave();return tgText('✅ FamilyManager מחובר. שלח "עזרה" לרשימת פקודות.').then(function(){tgSet('✔ מחובר ל-@'+TG.bot,'ok')})}).catch(tgErr)}
+function tgCard(){var cn=TG.token&&TG.chat,h='<div class="card"><div class="row sp"><b>✈️ חיבור לטלגרם</b><span class="chip'+(cn?' on':'')+'">'+(cn?'מחובר @'+esc(TG.bot||''):'לא מחובר')+'</span></div>';
+ h+='<input id="tgt" type="'+(cn?'hidden':'password')+'" value="'+esc(TG.token)+'" placeholder="טוקן הבוט" style="margin-top:10px"><input id="tgc" type="hidden" value="'+esc(TG.chat)+'">';
+ if(!cn)h+='<div class="mut m8">1. בטלגרם פתח את @BotFather ושלח /newbot.<br>2. העתק את הטוקן שקיבלת והדבק למעלה.<br>3. שלח הודעה כלשהי לבוט החדש ולחץ "חיבור".</div><button class="m8" data-a="tgconnect" style="width:100%">חיבור</button>';
+ else{var cb=function(i,v,t){return '<label class="m8" style="display:block"><input id="'+i+'" type="checkbox"'+(v?' checked':'')+' style="min-width:0"> '+t+'</label>'};
+  h+=cb('tga',TG.auto,'גיבוי אוטומטי אחרי כל שינוי')+cb('tgn',TG.notif,'שלח לי התראות (דורש טיפול ותזכורת 10:00) לטלגרם')+cb('tgcm',TG.cmds,'קבל פקודות מהבוט (הוספת הוצאות, שאילתות)')+
+  '<div class="row m8"><button data-a="tgsend">שליחת גיבוי</button><button class="g" data-a="tgpull">משיכת גיבוי</button></div><div class="row m8"><button class="g sm" data-a="tgsum">שלח סיכום</button><button class="g sm" data-a="tgattn">שלח דורש טיפול</button><button class="g sm" data-a="tgcsv">שלח דוח CSV</button></div><div class="row m8"><button class="g sm" data-a="tgtest">הודעת בדיקה</button><button class="d" data-a="tgdis">ניתוק</button></div>'+(TG.last?'<div class="mut m8">גיבוי אחרון: '+new Date(TG.last).toLocaleString('he-IL')+'</div>':'')+'<details class="m8"><summary class="mut">פקודות לבוט</summary><div class="mut" style="white-space:pre-line">'+TGHELP+'\nהפקודות מעובדות כשהאפליקציה פתוחה.</div></details>'}
+ return h+(tgMsg?'<div class="m8 '+tgCls+'">'+esc(tgMsg)+'</div>':'')+'<div class="mut m8">עובד באפליקציה המותקנת. את הטוקן לא משתפים.</div></div>'}
+
+function applyTheme(){try{var t=(S.ui&&S.ui.theme)||'auto',e=document.documentElement;if(t==='auto')e.removeAttribute('data-theme');else e.setAttribute('data-theme',t)}catch(e){}}
+function themeCard(){var t=(S.ui&&S.ui.theme)||'auto';return '<div class="card"><b>🎨 מראה</b><div class="row m8">'+[['auto','אוטומטי'],['light','בהיר'],['dark','כהה']].map(function(x){return '<button class="chip'+(x[0]===t?' on':'')+'" data-a="theme" data-i="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>'}
+function permCard(){var W=window.Android,on=W&&W.notifOn?W.notifOn():null;return '<div class="card"><div class="row sp"><b>🔔 הרשאות זיהוי הוצאות</b>'+(on===null?'':'<span class="chip'+(on?' on':'')+'">'+(on?'גישה להתראות פעילה':'כבויה')+'</span>')+'</div>'+(W&&W.openSettings?'<div class="mut m8">אם המכשיר חוסם את ההפעלה: 1) לחץ "מידע על האפליקציה". 2) בפינה העליונה ⋮ ← "אפשר הגדרות מוגבלות". 3) חזור ולחץ "גישה להתראות" והפעל.</div><div class="row m8"><button class="g sm" data-a="osapp">מידע על האפליקציה</button><button class="g sm" data-a="osnotif">גישה להתראות</button></div>':'<div class="mut m8">זמין באפליקציה המותקנת.</div>')+'<div class="mut m8">לא מצליח? זיהוי SMS מכאל עובד גם בלי גישה להתראות. אפשר גם להדביק טקסט התראה ב"כספים ← בדיקת זיהוי הוצאה".</div></div>'}
+var pendR=false;
+function snapForm(){var o={};Array.prototype.forEach.call(document.querySelectorAll('#app input,#app select,#app textarea,#ov input,#ov select,#ov textarea'),function(e){if(e.id)o[e.id]=e.type==='checkbox'?e.checked:e.value});return o}
+function restoreForm(o){for(var k in o){var e=$('#'+k);if(e){if(e.type==='checkbox')e.checked=o[k];else e.value=o[k]}}}
+function bgRender(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){pendR=true;return}var st=snapForm();render();restoreForm(st)}
+document.addEventListener('focusout',function(){if(pendR)setTimeout(function(){var a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))){pendR=false;bgRender()}},400)});
+document.addEventListener('focusin',function(e){var t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))setTimeout(function(){try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},350)});
+var WEBV=19,updMsg='',updReady=false,updApk='';
+window.onUpdate=function(r){updMsg=r.status==='ready'?'✔ הורד עדכון לגרסה '+r.version:r.status==='latest'?'✔ הגרסה מעודכנת ('+r.version+')':'שגיאה: '+(r.msg||'');updReady=r.status==='ready';updApk=r.apk||'';bgRender()};
+function updCard(){var W=window.Android,ok=W&&W.setUpdateUrl;return '<div class="card"><div class="row sp"><b>⬆️ עדכונים</b><span class="chip">גרסה '+WEBV+'</span></div>'+(ok?'<label class="f m8">כתובת עדכונים (תיקיית GitHub)<input id="uu" value="'+esc(W.getUpdateUrl())+'" placeholder="https://raw.githubusercontent.com/USER/REPO/main/"></label><div class="row m8"><button class="g" data-a="updsave">שמירה</button><button data-a="updcheck">בדוק עדכון</button></div>'+(W.pickUpdate?'<button class="g m8" data-a="updfile" style="width:100%">📂 העלאת קובץ עדכון מהטלפון</button>':'')+(updReady?'<button class="m8" data-a="updapply" style="width:100%">עדכון מוכן, החל עכשיו</button>':'')+(updApk?'<button class="g m8" data-a="updapk" style="width:100%">יש גרסת אפליקציה חדשה, הורד והתקן</button>':''):'<div class="mut m8">זמין באפליקציה המותקנת.</div>')+(updMsg?'<div class="m8 '+(updMsg.indexOf('שגיאה')===0?'bad':'ok')+'">'+esc(updMsg)+'</div>':'')+'<div class="mut m8">העדכונים מוחלים בלי למחוק נתונים. הכתובת היא תיקיית ריפו ציבורי שמכיל את index.html ו-version.json.</div></div>'}
+function backupJson(){return JSON.stringify(Object.assign({},S,{_meta:{v:WEBV,at:new Date().toISOString(),tx:S.tx.length,maaserPaid:S.paid.length,maaserTotal:sum(S.paid),dev:TG.dev}}))}
+function applyRec(){var t=today(),cm=t.slice(0,7),dd=+t.slice(8),ch=false;(S.rec||[]).forEach(function(r){if(r.last!==cm&&dd>=r.day){S.tx.push({id:uid(),type:'out',amt:r.amt,desc:r.desc,cat:r.cat,date:cm+'-'+pad(r.day),auto:r.id,who:r.who});r.last=cm;ch=true}});if(ch)save()}
+function recCard(){var R=S.rec||[];return '<div class="card"><b>🔁 הוצאות קבועות</b><div class="mut m8">נרשמות אוטומטית בכל חודש ביום שנקבע (כשהאפליקציה נפתחת).</div>'+R.map(function(r){return '<div class="row sp item"><span>'+esc(r.desc)+'<div class="mut">כל '+r.day+' בחודש · '+esc(r.cat)+whoTag(r)+'</div></span><div class="row"><b>'+fmt(r.amt)+'</b><button class="d" data-a="recdel" data-i="'+r.id+'">✕</button></div></div>'}).join('')+'<div class="row m8"><label class="f">תיאור<input id="rd"></label><label class="f">סכום<input id="ra" type="number"></label></div><div class="row m8"><label class="f">יום בחודש<input id="rday" type="number" min="1" max="28" value="1"></label><label class="f">קטגוריה<select id="rc">'+optsSel(EXP,'דיור')+'</select></label></div><label class="f m8">של מי?<select id="rw">'+whoOpts('s')+'</select></label><button class="g m8" data-a="recadd" style="width:100%">הוספת הוצאה קבועה</button></div>'}
+function tgCsv(){if(!TG.token||!TG.chat){tgSet('חסרים טוקן או Chat ID','bad');return}
+ var rows=S.tx.filter(function(t){return t.date.slice(0,7)===mon}).sort(function(a,b){return a.date<b.date?-1:1}).map(function(t){return [t.date,t.type==='in'?'הכנסה':'הוצאה','"'+(t.cat||'')+'"','"'+(t.desc||'').replace(/"/g,'""')+'"',t.amt,'"'+(WL[t.who]||'')+'"'].join(',')}),
+ csv='\ufeffתאריך,סוג,קטגוריה,תיאור,סכום,של מי\n'+rows.join('\n'),f=new FormData();f.append('chat_id',TG.chat);f.append('caption','דוח '+mname(mon));f.append('document',new Blob([csv],{type:'text/csv'}),'FamilyManager-'+mon+'.csv');
+ return fetch('https://api.telegram.org/bot'+TG.token+'/sendDocument',{method:'POST',body:f}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.description||'שגיאה');tgSet('✔ הדוח נשלח','ok')}).catch(tgErr)}
+function editHtml(){var k=edit.k,o=(k==='tx'?S.tx:S.paid).filter(function(x){return x.id===edit.id})[0],h='<div class="bd" data-a="closeov"></div><div class="sheet"><div class="grip"></div>';if(!o){edit=null;return ''}
+ if(k==='tx'){var inc=o.type==='in',L=(inc?INC:EXP).slice();if(o.cat&&L.indexOf(o.cat)<0)L.unshift(o.cat);
+  h+='<b>עריכת '+(inc?'הכנסה':'הוצאה')+'</b><label class="f m8">סכום (₪)<input id="ea" type="number" inputmode="decimal" value="'+o.amt+'"></label><label class="f m8">תיאור<input id="ed" value="'+esc(o.desc||'')+'"></label><div class="row m8"><label class="f">קטגוריה<select id="ec">'+optsSel(L,o.cat)+'</select></label><label class="f">תאריך<input id="edt" type="date" value="'+o.date+'"></label></div><label class="f m8">של מי?<select id="ew">'+whoOpts(o.who||'',1)+'</select></label>'+(inc?'<label class="m8" style="display:block"><input id="enm" type="checkbox"'+(o.noM?'':' checked')+' style="min-width:0"> חייב במעשר</label>':'')}
+ else h+='<b>עריכת תשלום מעשר</b><div class="row m8"><label class="f">סכום (₪)<input id="ea" type="number" value="'+o.amt+'"></label><label class="f">תאריך<input id="edt" type="date" value="'+o.date+'"></label></div>';
+ return h+'<div class="row m8"><button data-a="esave">שמירה</button><button class="g" data-a="closeov">ביטול</button></div></div>'}
+function catIc(t){var m={'מזון':'🛒','תחבורה':'🚗','בריאות':'🩺','דיור':'🏠','חינוך':'🎓','משכורת':'💼','מתנה':'🎁','מעשר':'🤲','כללי':'🧾','אחר':'🧾'};return '<span class="av '+(t.type==='in'?'in':'out')+'">'+((S.cx&&S.cx.ic&&S.cx.ic[t.cat])||m[t.cat]||'🧾')+'</span>'}
+var WHO={h:'👨 בעל',w:'👩 אשה',s:'👫 משותף'},WL={h:'בעל',w:'אשה',s:'משותף'};
+function whoTag(t){return t&&t.who&&WHO[t.who]?' · '+WHO[t.who]:''}
+function whoOpts(sel,none){return (none?'<option value="">ללא תיוג</option>':'')+['h','w','s'].map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+WHO[k]+'</option>'}).join('')}
+function fw(a){var f=(S.ui&&S.ui.who)||'all';return f==='all'?a:a.filter(function(t){return t.who===f})}
+function whoChips(){var f=(S.ui&&S.ui.who)||'all';return [['all','הכל'],['h','👨 בעל'],['w','👩 אשה'],['s','👫 משותף']].map(function(x){return '<button class="chip'+(x[0]===f?' on':'')+'" data-a="whof" data-i="'+x[0]+'">'+x[1]+'</button>'}).join('')}
+function whoCard(){var E=mTx(mon,'out'),o={h:0,w:0,s:0,n:0},tot=sum(E);if(!tot)return '';E.forEach(function(t){o[WHO[t.who]?t.who:'n']+=t.amt});
+ return '<div class="card"><b>הוצאות לפי בן/בת זוג</b>'+['h','w','s','n'].filter(function(k){return o[k]>0}).map(function(k){return '<div style="margin-top:8px"><div class="row sp"><span>'+(k==='n'?'ללא תיוג':WHO[k])+'</span><b>'+fmt(o[k])+'</b></div><div class="bar" style="width:'+Math.round(o[k]/tot*100)+'%"></div></div>'}).join('')+'</div>'}
+function spentBy(m){var o={};mTx(m,'out').forEach(function(t){var k=t.cat||'אחר';o[k]=(o[k]||0)+t.amt});return o}
+function budRows(m){var sp=spentBy(m),B=S.bud||{};return Object.keys(B).map(function(k){var v=sp[k]||0;return {k:k,v:v,b:B[k],p:Math.round(v/B[k]*100)}})}
+function budAlerts(o){budRows(today().slice(0,7)).forEach(function(r){if(r.p>=90)o.push({txt:'תקציב '+r.k+': '+r.p+'% ('+fmt(r.v)+' מתוך '+fmt(r.b)+')',lab:'לכספים',a:'goto',t:'fin'})})}
+function budBars(){var R=budRows(mon);if(!R.length)return '';return '<div class="card"><b>תקציבים</b>'+R.map(function(r){var c=r.p>=100?'var(--bad)':r.p>=80?'var(--warn)':'var(--ok)';return '<div style="margin-top:10px"><div class="row sp"><span>'+esc(r.k)+'</span><span class="mut">'+fmt(r.v)+' / '+fmt(r.b)+' · '+r.p+'%</span></div><div class="prog" style="margin-top:4px"><i style="width:'+Math.min(100,r.p)+'%;background:'+c+'"></i></div></div>'}).join('')+'</div>'}
+function budCard(){var R=Object.keys(S.bud||{});return '<div class="card"><b>🎯 תקציבים</b><div class="mut m8">מגדירים תקציב חודשי לקטגוריה, ומקבלים התראה ב"דורש טיפול" מ-90%.</div>'+R.map(function(k){return '<div class="row sp item"><span>'+esc(k)+'</span><div class="row"><b>'+fmt(S.bud[k])+'</b><button class="d" data-a="buddel" data-i="'+esc(k)+'">✕</button></div></div>'}).join('')+'<div class="row m8"><label class="f">קטגוריה<select id="bc">'+optsSel(EXP,'מזון')+'</select></label><label class="f">תקציב חודשי<input id="ba" type="number"></label></div><button class="g m8" data-a="budset" style="width:100%">שמירת תקציב</button></div>'}
+function wipeCard(){return '<div class="card"><b>🗑️ מחיקת כל הנתונים</b><div class="mut m8">מוחק הכול מהמכשיר. אפשר לבטל מיד אחרי. כדאי קודם ליצור גיבוי.</div><button class="d m8" data-a="wipe" style="border:1px solid var(--bad);width:100%">'+(wipeArm?'לחץ שוב למחיקה סופית':'מחיקת כל הנתונים')+'</button></div>'}
+function todayText(){var t=today(),L=S.tx.filter(function(x){return x.date===t});return L.length?'📅 היום:\n'+L.map(function(x){return (x.type==='in'?'＋ ':'－ ')+(x.desc||x.cat)+' · '+fmt(x.amt)}).join('\n'):'אין תנועות היום'}
+function budText(){var R=budRows(today().slice(0,7));return R.length?'🎯 תקציבים:\n'+R.map(function(r){return r.k+': '+fmt(r.v)+' / '+fmt(r.b)+' ('+r.p+'%)'}).join('\n'):'לא הוגדרו תקציבים'}
+function tgWeekly(){var d=new Date(),k=today();if(!TG.notif||d.getDay()!==0||d.getHours()<8||TG.wk===k)return;TG.wk=k;tgSave();var a=addD(k,-7),L=S.tx.filter(function(x){return x.date>a&&x.date<=k});return tgText('📊 סיכום שבועי\nהכנסות: '+fmt(sum(L.filter(function(x){return x.type==='in'})))+'\nהוצאות: '+fmt(sum(L.filter(function(x){return x.type==='out'})))+'\n\n'+attnText())}
+function themeCard0(){var t=(S.ui&&S.ui.theme)||'auto';return '<div class="card"><b>🎨 מראה</b><div class="row m8">'+[['auto','אוטומטי'],['light','בהיר'],['dark','כהה']].map(function(x){return '<button class="chip'+(x[0]===t?' on':'')+'" data-a="theme" data-i="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>'}
+function themeCard(){return themeCard0().replace(/<\/div><\/div>$/,'</div><label class="m8" style="display:block"><input type="checkbox" id="nvb"'+((S.ui&&S.ui.novib)?' checked':'')+' style="min-width:0"> ללא רטט</label></div>')}
+var EXP0=EXP.slice(),INC0=INC.slice(),PAL=['#2f55d4','#12875a','#d98a00','#d92d20','#7a4fd6','#0e9aa7','#c2410c','#64748b'];
+function cx(){if(!S.cx)S.cx={exp:EXP0.slice(),inc:INC0.slice(),ic:{}};return S.cx}
+function applyCats(){if(S.cx){EXP=S.cx.exp;INC=S.cx.inc}}
+function addCat(k,n,e){n=(n||'').trim();if(!n)return;var c=cx();if(c[k].indexOf(n)<0)c[k].push(n);if(e)c.ic[n]=e;applyCats()}
+function catCard(){var c=cx();return '<div class="card"><b>🏷️ קטגוריות</b><div class="mut m8">אפשר להוסיף ולמחוק קטגוריות. בחלון הוספת הוצאה אפשר גם להקליד קטגוריה חדשה. האפליקציה לומדת איזו קטגוריה בחרת לכל תיאור.</div>'+['exp','inc'].map(function(k){return '<div class="sec">'+(k==='exp'?'הוצאות':'הכנסות')+'</div><div class="row">'+c[k].map(function(n){return '<span class="chip">'+esc(c.ic[n]||'')+' '+esc(n)+' <a data-a="catdel" data-t="'+k+'" data-i="'+esc(n)+'" style="color:var(--bad);margin-inline-start:6px">✕</a></span>'}).join('')+'</div>'}).join('')+'<div class="row m8"><label class="f">סוג<select id="ck"><option value="exp">הוצאה</option><option value="inc">הכנסה</option></select></label><label class="f">שם<input id="cn"></label><label class="f" style="max-width:84px">אייקון<input id="ce" placeholder="🍕"></label></div><button class="g m8" data-a="catadd" style="width:100%">הוספת קטגוריה</button></div>'}
+function insightsCard(){var t=today(),cm=t.slice(0,7),d=+t.slice(8),dm=new Date(+t.slice(0,4),+t.slice(5,7),0).getDate(),E=mTx(cm,'out'),se=sum(E),si=sum(mTx(cm,'in'));if(!se)return '';
+ var pm=addMo(cm,-1),pe=sum(mTx(pm,'out').filter(function(x){return +x.date.slice(8)<=d})),sp=spentBy(cm),tk=Object.keys(sp).sort(function(a,b){return sp[b]-sp[a]})[0],L=[];
+ L.push('📈 תחזית הוצאות לסוף החודש: <b>'+fmt(se/d*dm)+'</b>');L.push('📊 ממוצע יומי: <b>'+fmt(se/d)+'</b>');
+ if(pe)L.push((se>=pe?'▲ ':'▼ ')+Math.abs(Math.round((se-pe)/pe*100))+'% '+(se>=pe?'יותר':'פחות')+' מאשר עד היום בחודש שעבר');
+ L.push('🏆 הקטגוריה המובילה: <b>'+esc(tk)+'</b> ('+fmt(sp[tk])+')');if(si)L.push('💰 שיעור חיסכון החודש: <b>'+Math.round((si-se)/si*100)+'%</b>');
+ return '<div class="card"><b>✨ תובנות</b>'+L.map(function(x){return '<div class="item">'+x+'</div>'}).join('')+'</div>'}
+function donut(list){var o={},tot=0;list.forEach(function(t){var k=t.cat||'אחר';o[k]=(o[k]||0)+t.amt;tot+=t.amt});if(!tot)return '';var ks=Object.keys(o).sort(function(a,b){return o[b]-o[a]}),acc=0,seg=ks.map(function(k,i){var a=acc/tot*100;acc+=o[k];return PAL[i%8]+' '+a+'% '+acc/tot*100+'%'}).join(',');
+ return '<div class="row" style="margin:12px 0;gap:16px;flex-wrap:nowrap"><div style="width:112px;height:112px;border-radius:50%;flex:none;background:conic-gradient('+seg+');position:relative"><div style="position:absolute;inset:26px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:700;font-size:12px">'+fmt(tot)+'</div></div><div style="flex:1;font-size:13px">'+ks.slice(0,6).map(function(k,i){return '<div class="row sp" style="flex-wrap:nowrap"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:'+PAL[i%8]+';margin-inline-end:6px"></i>'+esc(k)+'</span><span class="mut">'+Math.round(o[k]/tot*100)+'%</span></div>'}).join('')+'</div></div>'}
+function yearCard(){var y=mon.slice(0,4),rows='',ti=0,te=0;for(var m=1;m<=12;m++){var k=y+'-'+pad(m),i=sum(mTx(k,'in')),e=sum(mTx(k,'out'));if(!i&&!e)continue;ti+=i;te+=e;rows+='<div class="row sp item"><span>'+pad(m)+'/'+y+'</span><span class="ok">'+fmt(i)+'</span><span class="bad">'+fmt(e)+'</span><b>'+fmt(i-e)+'</b></div>'}if(!rows)return '';
+ var acc=sum(S.tx.filter(function(t){return t.type==='in'&&!t.noM&&t.date.slice(0,4)===y}))*S.pct/100,pd=sum(S.paid.filter(function(p){return p.date.slice(0,4)===y}));
+ return '<div class="card"><b>📅 דוח שנתי '+y+'</b>'+rows+'<div class="row sp item"><b>סה״כ</b><b class="ok">'+fmt(ti)+'</b><b class="bad">'+fmt(te)+'</b><b>'+fmt(ti-te)+'</b></div><div class="mut m8">מעשר לשנה: הצטבר '+fmt(acc)+' · שולם '+fmt(pd)+' · יתרה '+fmt(acc-pd)+'</div></div>'}
+var AI=(function(){try{return JSON.parse(localStorage.getItem('fmai'))||{}}catch(e){return{}}})(),aiOut='',aiBusy=false,aiErr='',WDN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+function aiSave(){try{localStorage.setItem('fmai',JSON.stringify(AI))}catch(e){}}
+function avg(a){return a.reduce(function(x,y){return x+y},0)/a.length}
+function smartInsights(){var t=today(),cm=t.slice(0,7),d=+t.slice(8),dm=new Date(+t.slice(0,4),+t.slice(5,7),0).getDate(),o=[],pm=addMo(cm,-1),hist={};
+ S.tx.filter(function(x){return x.type==='out'&&x.date.slice(0,7)<cm&&!x.src}).forEach(function(x){var k=x.cat||'אחר';(hist[k]=hist[k]||[]).push(x.amt)});
+ mTx(cm,'out').filter(function(x){return!x.src}).forEach(function(x){var h=hist[x.cat||'אחר'];if(!h||h.length<4)return;var mu=avg(h),sd=Math.sqrt(avg(h.map(function(v){return (v-mu)*(v-mu)})));if(x.amt>mu+2*sd&&x.amt>mu*2&&x.amt>150)o.push('⚠️ הוצאה חריגה: '+esc(x.desc||x.cat)+' '+fmt(x.amt)+' (בדרך כלל כ-'+fmt(mu)+' ב'+esc(x.cat)+')')});
+ var g={};S.tx.filter(function(x){return x.type==='out'&&x.desc&&!x.src&&!x.auto}).forEach(function(x){var k=x.desc.toLowerCase();(g[k]=g[k]||[]).push(x)});
+ Object.keys(g).forEach(function(k){var L=g[k],ms={};L.forEach(function(x){ms[x.date.slice(0,7)]=x.amt});var ks=Object.keys(ms);if(ks.length>=3){var v=ks.map(function(m){return ms[m]}),mu=avg(v);if(v.every(function(a){return Math.abs(a-mu)<=mu*.08})&&!(S.rec||[]).some(function(r){return r.desc.toLowerCase()===k}))o.push('🔁 נראה כהוצאה קבועה: '+esc(L[0].desc)+' ~'+fmt(mu)+' בכל חודש. אפשר להוסיף ב"הוצאות קבועות"')}});
+ var cs=spentBy(cm),ps=spentBy(pm);Object.keys(cs).forEach(function(k){var pr=cs[k]/d*dm,pv=ps[k]||0;if(d>=7&&pv>0&&pr>pv*1.3&&pr-pv>200)o.push('📈 '+esc(k)+': בקצב הנוכחי '+fmt(pr)+' החודש, '+Math.round((pr/pv-1)*100)+'% יותר מהחודש שעבר')});
+ budRows(cm).forEach(function(r){var pr=r.v/d*dm;if(d>=5&&r.p<100&&pr>r.b)o.push('🎯 בקצב הנוכחי תחרוג מהתקציב ב'+esc(r.k)+' בכ-'+fmt(pr-r.b))});
+ var wd=[0,0,0,0,0,0,0],wc=[0,0,0,0,0,0,0],days={};S.tx.filter(function(x){return x.type==='out'&&!x.src}).forEach(function(x){wd[new Date(x.date+'T12:00:00').getDay()]+=x.amt;days[x.date]=1});
+ var dk=Object.keys(days);dk.forEach(function(ds){wc[new Date(ds+'T12:00:00').getDay()]++});
+ if(dk.length>=14){var bi=-1,bv=0;for(var i=0;i<7;i++){if(wc[i]>=2&&wd[i]/wc[i]>bv){bv=wd[i]/wc[i];bi=i}}if(bi>=0)o.push('📅 ביום '+WDN[bi]+' ההוצאות הגבוהות ביותר (ממוצע '+fmt(bv)+' ליום)')}
+ var se=sum(mTx(cm,'out')),tk=Object.keys(cs).sort(function(a,b){return cs[b]-cs[a]})[0];if(se>0&&tk&&cs[tk]/se>.4&&Object.keys(cs).length>2)o.push('💡 '+esc(tk)+' היא '+Math.round(cs[tk]/se*100)+'% מההוצאות החודש');
+ var si=sum(mTx(cm,'in'));if(si>0&&d>=10&&(si-se)/si>.2)o.push('🎉 שיעור חיסכון של '+Math.round((si-se)/si*100)+'% החודש. כל הכבוד');return o}
+function aiContext(){var c=today().slice(0,7),d=+today().slice(8),L=[];for(var k=5;k>=0;k--){var m=addMo(c,-k);L.push(m+': הכנסות '+Math.round(sum(mTx(m,'in')))+', הוצאות '+Math.round(sum(mTx(m,'out'))))}
+ var cs=spentBy(c),ps=spentBy(addMo(c,-1));return 'היום ה-'+d+' בחודש.\nהכנסות והוצאות לפי חודש:\n'+L.join('\n')+'\nהוצאות החודש לפי קטגוריה: '+JSON.stringify(cs)+'\nחודש קודם: '+JSON.stringify(ps)+'\nתקציבים: '+JSON.stringify(S.bud||{})+'\nמעשר לתשלום: '+Math.round(Math.max(owed(),0))}
+function aiRun(q){if(aiBusy)return;aiBusy=true;aiErr='';aiOut='';var pr='אתה יועץ פיננסי משפחתי חכם ותמציתי. הנתונים (שקלים, מסוכמים בלבד):\n'+aiContext()+'\n\n'+(q?'שאלת המשתמש: '+q:'תן 5 תובנות מעשיות וממוקדות בעברית, כולל המלצה אחת לחיסכון וסיכון אחד לשים לב אליו. בלי הקדמות ארוכות.');
+ fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':AI.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:900,messages:[{role:'user',content:pr}]})}).then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error.message||'שגיאת AI');aiOut=(j.content||[]).map(function(b){return b.text||''}).join('')||'לא התקבלה תשובה'}).catch(function(e){aiErr='שגיאה: '+(e.message==='Failed to fetch'||e.message==='Load failed'?'אין חיבור, או שהתכונה זמינה רק באפליקציה המותקנת':e.message)}).then(function(){aiBusy=false;bgRender()})}
+function aiCard(){var L=smartInsights();return '<div class="card"><b>🤖 תובנות חכמות</b>'+(L.length?L.map(function(x){return '<div class="item">'+x+'</div>'}).join(''):'<div class="mut m8">עוד אין מספיק נתונים לזיהוי דפוסים. ככל שתוסיף יותר חודשים, התובנות ישתפרו.</div>')+
+ (aiKey()?'<div class="row m8"><input id="aq" placeholder="שאל על הכספים: איפה אפשר לחסוך?"><button data-a="aiask">שאל</button></div><button class="g m8" data-a="aisum" style="width:100%">✨ ניתוח מלא עם AI</button>':'<div class="mut m8">לניתוח עם AI אמיתי: עוד ← הגדרות AI.</div>')+(aiBusy?'<div class="mut m8">'+(aiBusyNote||'חושב...')+'</div>':'')+(aiOut?'<div class="m8" style="white-space:pre-line;line-height:1.6">'+esc(aiOut)+'</div>':'')+(aiErr?'<div class="bad m8">'+esc(aiErr)+'</div>':'')+'</div>'}
+function aiSet(){return '<div class="card"><b>🤖 הגדרות AI</b><div class="mut m8">לניתוח חכם עם Claude צריך מפתח API אישי מ-console.anthropic.com (תשלום לפי שימוש, אגורות לשאלה). נשלחים רק נתונים מסוכמים: סכומים לפי חודש וקטגוריה, בלי תיאורים ובלי שמות. המפתח נשמר במכשיר בלבד ולא בגיבוי. עובד באפליקציה המותקנת.</div><label class="f m8">מפתח API<input id="aik" type="password" value="'+esc(AI.key||'')+'"></label><div class="row m8"><button class="g" data-a="aikey">שמירה</button><button class="d" data-a="aikdel">הסרה</button></div></div>'}
+var KEYS=['tx','paid','rec','shop'],syncBusy=false,syncShow=false,lastSnap=null,tabHist=[],lastTab='home';
+function snapOf(){var o={};KEYS.forEach(function(k){(S[k]||[]).forEach(function(r){var c=Object.assign({},r);delete c.u;o[r.id]=JSON.stringify(c)})});return o}
+function stampChanges(){var cur=snapOf(),n=Date.now();if(lastSnap){KEYS.forEach(function(k){(S[k]||[]).forEach(function(r){if(lastSnap[r.id]!==cur[r.id])r.u=n})});S.del=S.del||{};Object.keys(lastSnap).forEach(function(id){if(!(id in cur))S.del[id]=n});Object.keys(S.del).forEach(function(id){if(S.del[id]<n-90*864e5)delete S.del[id]})}lastSnap=cur}
+lastSnap=snapOf();
+function mergeS(R){var L=S;KEYS.forEach(function(k){var m={};(L[k]||[]).forEach(function(r){m[r.id]=r});(R[k]||[]).forEach(function(r){var a=m[r.id];if(!a||(r.u||0)>(a.u||0))m[r.id]=r});L[k]=Object.keys(m).map(function(id){return m[id]})});
+ var d=Object.assign({},R.del||{});Object.keys(L.del||{}).forEach(function(id){d[id]=Math.max(d[id]||0,L.del[id])});L.del=d;
+ KEYS.forEach(function(k){L[k]=L[k].filter(function(r){return!(d[r.id]&&d[r.id]>=(r.u||0))})});
+ if(R.cx){var c=cx();['exp','inc'].forEach(function(k){(R.cx[k]||[]).forEach(function(n){if(c[k].indexOf(n)<0)c[k].push(n)})});Object.assign(c.ic,R.cx.ic||{})}
+ L.tpl=L.tpl||[];(R.tpl||[]).forEach(function(t){if(!L.tpl.some(function(x){return x.desc===t.desc}))L.tpl.push(t)});L.bud=Object.assign({},R.bud,L.bud);L.cm=Object.assign({},R.cm,L.cm);applyCats();lastSnap=snapOf()}
+function sig(x){var a=[];KEYS.forEach(function(k){(x[k]||[]).forEach(function(r){a.push(r.id+':'+(r.u||0))})});Object.keys(x.del||{}).forEach(function(id){a.push('d'+id+':'+x.del[id])});var s2=a.sort().join('|'),h=5381;for(var i=0;i<s2.length;i++)h=((h<<5)+h+s2.charCodeAt(i))|0;return a.length+':'+h}
+function syncPush(){var m0=TG.msg;return tgSend().then(function(){if(TG.msg!==m0){TG.seen=TG.msg;TG.rsig=sig(S);TG.hello=false;tgSave()}})}
+function syncNow(){if(TG.pair&&Date.now()>TG.pair.exp)pairCancel();if(!TG.token||!TG.chat||!TG.sync||syncBusy)return Promise.resolve();syncBusy=true;
+ return tgGet('getChat',{chat_id:TG.chat}).then(function(j){var pm=j.result.pinned_message,has=pm&&pm.document,fresh=has&&String(pm.message_id)!==String(TG.seen);
+  var p=fresh?tgGet('getFile',{file_id:pm.document.file_id}).then(function(f){return fetch('https://api.telegram.org/file/bot'+TG.token+'/'+f.result.file_path)}).then(function(r){return r.json()}).then(function(R){if(!(R&&R.tx))throw new Error('קובץ סנכרון לא תקין');mergeS(R);if(TG.pair&&R._meta&&R._meta.dev&&R._meta.dev!==TG.dev)pairDone();TG.seen=pm.message_id;TG.rsig=sig(R);tgSave();persist();bgRender()}):Promise.resolve();
+  return p.then(function(){if(!has||TG.hello||sig(S)!==TG.rsig)return syncPush()})}).catch(tgErr).then(function(){syncBusy=false})}
+function syncCode(){return btoa(TG.token+'|'+TG.chat)}
+function syncCard(){var cn=TG.token&&TG.chat;return '<div class="card"><b>🔄 סנכרון בין מכשירים</b><div class="mut m8">אותו חשבון בכמה מכשירים (בעל, אשה ועוד) דרך קבוצת טלגרם משותפת עם הבוט. שינויים, עריכות ומחיקות ממוזגים אוטומטית.</div>'+
+ (cn?'<label class="m8" style="display:block"><input id="tgsy" type="checkbox"'+(TG.sync?' checked':'')+' style="min-width:0"> סנכרון אוטומטי בין מכשירים</label><div class="row m8"><button class="g sm" data-a="syncnow">סנכרן עכשיו</button><button class="g sm" data-a="synccode">'+(syncShow?'הסתר':'קוד חיבור למכשיר נוסף')+'</button></div>'+(syncShow?'<textarea rows="2" onfocus="this.select()" style="width:100%;margin-top:8px;font-family:inherit;padding:9px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)">'+esc(syncCode())+'</textarea><div class="mut m8">הקוד כולל את טוקן הבוט. שתף אותו רק עם בן/בת הזוג.</div>':''):'<label class="f m8">קוד חיבור ממכשיר אחר<input id="sjc"></label><button class="m8" data-a="syncjoin" style="width:100%">חבר מכשיר</button>')+
+ '<details class="m8"><summary class="mut">איך מגדירים?</summary><div class="mut">1. בטלגרם: יוצרים קבוצה פרטית, מוסיפים את שני בני הזוג ואת הבוט, והופכים את הבוט למנהל עם הרשאת "הצמדת הודעות". 2. ב-@BotFather: /setprivacy ← Disable. 3. במכשיר הראשון: חיבור לטלגרם (למעלה), אחרי ששלחת הודעה בקבוצה. 4. מפעילים סנכרון ולוחצים "קוד חיבור". 5. במכשיר השני מדביקים את הקוד ולוחצים "חבר מכשיר". מגבלה: אם שני מכשירים עורכים את אותה שורה בו זמנית, העריכה האחרונה גוברת.</div></details></div>'}
+window.goBack=function(){if(edit){edit=null;render();return true}if(sheet){sheet=null;render();return true}if(search){search=false;render();return true}if(tabHist.length){tab=tabHist.pop();lastTab=tab;fresh=true;render();return true}if(tab!=='home'){tab='home';lastTab='home';fresh=true;render();return true}return false};
+var shEl=null,shY=0,shDy=0;
+document.addEventListener('touchstart',function(e){var q=e.target.closest&&e.target.closest('.sheet:not(.full)');shEl=q;if(q){shY=e.touches[0].clientY;shDy=0;q.style.transition='none'}},{passive:true});
+document.addEventListener('touchmove',function(e){if(!shEl)return;var dy=e.touches[0].clientY-shY;if(dy>0&&shEl.scrollTop<=0){shDy=dy;shEl.style.transform='translateY('+dy+'px)';e.preventDefault()}},{passive:false});
+document.addEventListener('touchend',function(){if(!shEl)return;var q=shEl;shEl=null;q.style.transition='transform .2s';if(shDy>110){q.style.transform='translateY(100%)';setTimeout(function(){run('closeov')},180)}else q.style.transform=''});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(tgPoll,500)});
+var pairCode='',pairMsg='',pairCls='';
+function pairSet(m,c){pairMsg=m;pairCls=c;bgRender()}
+function b64(u){var t='';for(var i=0;i<u.length;i++)t+=String.fromCharCode(u[i]);return btoa(t)}
+function unb64(t){var q=atob(t),u=new Uint8Array(q.length);for(var i=0;i<q.length;i++)u[i]=q.charCodeAt(i);return u}
+function kdf(code,salt,use){return crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']).then(function(km){return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,[use])})}
+function pairCancel(){if(TG.pair&&TG.token&&TG.chat)tgGet('deleteMessage',{chat_id:TG.chat,message_id:TG.pair.mid}).catch(function(){});TG.pair=null;tgSave();pairCode=''}
+function pairDone(){pairCancel();pairMsg='✔ מכשיר נוסף חובר. הקוד בוטל וההודעה נמחקה.';pairCls='ok'}
+function pairIssue(){if(!window.crypto||!crypto.subtle){pairSet('המכשיר לא תומך בהצפנה','bad');return}
+ if(!TG.token||!TG.chat){pairSet('חבר קודם את הבוט (עוד ← חיבור לטלגרם)','bad');return}
+ var al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(8)),code='',exp=Date.now()+10*60000,salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ for(var i=0;i<8;i++)code+=al[r[i]%32];TG.sync=true;TG.dev=TG.dev||uid();tgSave();pairMsg='מנפיק...';pairCls='mut';
+ return kdf(code,salt,'encrypt').then(function(k){return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(JSON.stringify({t:TG.token,c:TG.chat,x:exp})))}).then(function(ct){var all=new Uint8Array(28+ct.byteLength);all.set(salt,0);all.set(iv,16);all.set(new Uint8Array(ct),28);
+  return tgText('🔐 קוד חיבור ל-FamilyManager (תקף 10 דקות). העתיקו את ההודעה הזו לאפליקציה במכשיר השני והזינו את הקוד שמוצג במכשיר הראשון.\nFM1.'+b64(all))}).then(function(j){if(!j.ok)throw new Error(j.description||'שגיאה');TG.pair={mid:j.result.message_id,exp:exp};tgSave();pairCode=code.slice(0,4)+'-'+code.slice(4);return syncNow()}).then(function(){pairSet('ממתין לחיבור המכשיר השני...','mut')}).catch(function(e){pairSet('שגיאה: '+(e.message==='Failed to fetch'?'אין חיבור':e.message),'bad')})}
+function pairJoin(){var txt=val('pjm'),code=val('pjc').toUpperCase().replace(/[^A-Z0-9]/g,''),m=txt.match(/FM1\.([A-Za-z0-9+\/=]+)/);if(!window.crypto||!crypto.subtle){pairSet('המכשיר לא תומך בהצפנה','bad');return}if(!m||code.length<8){pairSet('הדבק את הודעת הטלגרם והזן את הקוד המלא','bad');return}
+ var raw;try{raw=unb64(m[1])}catch(e){pairSet('ההודעה לא תקינה','bad');return}pairMsg='מתחבר...';pairCls='mut';
+ return kdf(code,raw.slice(0,16),'decrypt').then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(16,28)},k,raw.slice(28))}).then(function(buf){var o=JSON.parse(new TextDecoder().decode(buf));if(o.x<Date.now())throw new Error('expired');TG.token=o.t;TG.chat=o.c;TG.sync=true;TG.dev=uid();TG.hello=true;TG.seen='';tgSave();pairMsg='✔ המכשיר חובר. מסנכרן...';pairCls='ok';return syncNow()}).then(function(){pairSet('✔ המכשיר חובר ומסונכרן','ok')}).catch(function(e){pairSet(e&&e.message==='expired'?'הקוד פג תוקף. בקש קוד חדש':'קוד שגוי או הודעה לא תקינה','bad')})}
+function pairView(){var cn=TG.token&&TG.chat,P=TG.pair,til=P?new Date(P.exp).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}):'';
+ return '<h2>חיבור בן/בת זוג</h2><div class="card"><b>① במכשיר הראשון: הנפקת קוד</b><div class="mut m8">נוצר קוד חד-פעמי שתקף 10 דקות. ההודעה המוצפנת נשלחת לקבוצה בטלגרם ונמחקת מיד כשהמכשיר השני מתחבר.</div>'+
+ (P?(pairCode?'<div class="big" style="text-align:center;letter-spacing:5px;margin:14px 0">'+pairCode+'</div>':'<div class="mut m8">הקוד הונפק אך לא מוצג שוב. בטל והנפק מחדש.</div>')+'<div class="mut" style="text-align:center">תקף עד '+til+'</div><button class="g m8" data-a="paircancel" style="width:100%">ביטול הקוד ומחיקת ההודעה</button>':'<button class="m8" data-a="pairissue" style="width:100%"'+(cn?'':' disabled')+'>הנפק קוד חד-פעמי</button>'+(cn?'':'<div class="mut m8">קודם מחברים את הבוט: עוד ← חיבור לטלגרם.</div>'))+'</div>'+
+ '<div class="card"><b>② במכשיר השני: הזנת הקוד</b><div class="mut m8">מעתיקים את ההודעה מהקבוצה בטלגרם, מדביקים כאן ומזינים את הקוד שמוצג במכשיר הראשון.</div><label class="f m8">ההודעה מהקבוצה<textarea id="pjm" rows="3" style="width:100%;font-family:inherit;padding:9px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"></textarea></label><label class="f m8">הקוד<input id="pjc" placeholder="XXXX-XXXX" autocapitalize="characters"></label><button class="m8" data-a="pairjoin" style="width:100%">חבר מכשיר</button></div>'+
+ (pairMsg?'<div class="card '+pairCls+'">'+esc(pairMsg)+'</div>':'')+
+ '<details class="card"><summary class="mut">הגדרה ראשונית של הקבוצה</summary><div class="mut m8">1. בטלגרם: יוצרים קבוצה פרטית, מוסיפים את שני בני הזוג ואת הבוט, והופכים את הבוט למנהל עם הרשאת "הצמדת הודעות". 2. ב-@BotFather: /setprivacy ← Disable. 3. במכשיר הראשון: עוד ← חיבור לטלגרם, אחרי ששלחת הודעה בקבוצה. 4. חוזרים לכאן ומנפיקים קוד.</div></details>'}
+function syncCard(){var cn=TG.token&&TG.chat;return '<div class="card"><b>🔄 סנכרון בין מכשירים</b><div class="mut m8">אותו חשבון בכמה מכשירים (בעל, אשה ועוד). שינויים, עריכות ומחיקות ממוזגים אוטומטית.</div>'+(cn?'<label class="m8" style="display:block"><input id="tgsy" type="checkbox"'+(TG.sync?' checked':'')+' style="min-width:0"> סנכרון אוטומטי</label><button class="g sm m8" data-a="syncnow">סנכרן עכשיו</button>':'')+'<button class="g m8" data-a="goto" data-t="pair" style="width:100%">👫 חיבור מכשיר של בן/בת זוג</button></div>'}
+function aiKey(){return AI.prov==='gemini'?AI.gkey:AI.key}
+function aiPrompt(q){return 'אתה יועץ פיננסי משפחתי חכם ותמציתי. הנתונים (שקלים, מסוכמים בלבד):\n'+aiContext()+'\n\n'+(q?'שאלת המשתמש: '+q:'תן 5 תובנות מעשיות וממוקדות בעברית, כולל המלצה אחת לחיסכון וסיכון אחד לשים לב אליו. בלי הקדמות ארוכות.')}
+function aiRun(q){if(aiBusy)return;aiBusy=true;aiErr='';aiOut='';var pr=aiPrompt(q),p;
+ if(AI.prov==='gemini')p=fetch('https://generativelanguage.googleapis.com/v1beta/models/'+(AI.gmodel||'gemini-2.0-flash')+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':AI.gkey},body:JSON.stringify({contents:[{parts:[{text:pr}]}],generationConfig:{maxOutputTokens:2048}})}).then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error.message||'שגיאת AI');var c=(j.candidates||[])[0];aiOut=c&&c.content&&c.content.parts?c.content.parts.map(function(x){return x.text||''}).join(''):'לא התקבלה תשובה'});
+ else p=fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':AI.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:AI.cmodel||'claude-sonnet-5-5',max_tokens:900,messages:[{role:'user',content:pr}]})}).then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error.message||'שגיאת AI');aiOut=(j.content||[]).map(function(b){return b.text||''}).join('')||'לא התקבלה תשובה'});
+ p.catch(function(e){aiErr='שגיאה: '+(e.message==='Failed to fetch'||e.message==='Load failed'?'אין חיבור, או שהתכונה זמינה רק באפליקציה המותקנת':e.message)}).then(function(){aiBusy=false;bgRender()})}
+function aiSet(){var g=AI.prov==='gemini';return '<div class="card"><b>🤖 הגדרות AI</b><div class="mut m8">בוחרים ספק ומזינים מפתח API אישי. נשלחים רק נתונים מסוכמים (סכומים לפי חודש וקטגוריה, בלי תיאורים ובלי שמות) לספק שבחרת. המפתח נשמר במכשיר בלבד ולא בגיבוי. עובד באפליקציה המותקנת.</div><div class="row m8">'+[['claude','Claude (Anthropic)'],['gemini','Gemini (Google)']].map(function(x){return '<button class="chip'+((g?'gemini':'claude')===x[0]?' on':'')+'" data-a="aiprov" data-i="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><label class="f m8">מפתח API '+(g?'(Google AI Studio)':'(Anthropic)')+'<input id="aik" type="password" value="'+esc(aiKey()||'')+'"></label><label class="f m8">מודל<input id="aim" value="'+esc(g?(AI.gmodel||'gemini-2.0-flash'):(AI.cmodel||'claude-sonnet-5-5'))+'"></label><div class="row m8"><button class="g" data-a="aikey">שמירה</button><button class="d" data-a="aikdel">הסרת המפתח</button></div><div class="mut m8">'+(g?'מפתח ל-Gemini (יש מסלול חינמי): aistudio.google.com/apikey':'מפתח ל-Claude: console.anthropic.com')+'. אם שם המודל השתנה, אפשר לעדכן אותו כאן.</div></div>'}
+var aiNote='',GDEF='gemini-3.8-flash';
+function gm(){var m=AI.gmodel;return(!m||/^gemini-(1|2)\./.test(m))?GDEF:m}
+function geminiCall(pr,retry){var mdl=gm();return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':AI.gkey},body:JSON.stringify({contents:[{parts:[{text:pr}]}],generationConfig:{maxOutputTokens:2048}})}).then(function(r){return r.json()}).then(function(j){
+ if(j.error){var msg=j.error.message||'',c=(msg.match(/models\/[A-Za-z0-9.\-]+/g)||[]).map(function(x){return x.slice(7)}).filter(function(x){return x!==mdl})[0];if(!retry&&c&&/no longer available|not found|not supported|deprecated/i.test(msg)){AI.gmodel=c;aiSave();return geminiCall(pr,true)}throw new Error(msg||'שגיאת AI')}
+ var c2=(j.candidates||[])[0];aiOut=c2&&c2.content&&c2.content.parts?c2.content.parts.map(function(x){return x.text||''}).join(''):'לא התקבלה תשובה'})}
+function aiRun(q){if(aiBusy)return;aiBusy=true;aiErr='';aiOut='';var pr=aiPrompt(q),p;
+ if(AI.prov==='gemini')p=geminiCall(pr,false);
+ else p=fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':AI.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:AI.cmodel||'claude-sonnet-5-5',max_tokens:900,messages:[{role:'user',content:pr}]})}).then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error.message||'שגיאת AI');aiOut=(j.content||[]).map(function(b){return b.text||''}).join('')||'לא התקבלה תשובה'});
+ p.catch(function(e){aiErr='שגיאה: '+(e.message==='Failed to fetch'||e.message==='Load failed'?'אין חיבור, או שהתכונה זמינה רק באפליקציה המותקנת':e.message)}).then(function(){aiBusy=false;bgRender()})}
+function aiPick(){if(!AI.gkey){aiNote='הזן קודם מפתח Gemini ושמור';bgRender();return}aiNote='מחפש מודל זמין...';bgRender();
+ return fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':AI.gkey}}).then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error.message||'שגיאה');
+  var L=(j.models||[]).filter(function(m){return(m.supportedGenerationMethods||[]).indexOf('generateContent')>=0&&/models\/gemini-\d/.test(m.name)&&!/lite|preview|exp|image|tts|embed|live|vision|thinking|audio/i.test(m.name)}).map(function(m){var n=m.name.slice(7),v=(n.match(/gemini-(\d+)(?:\.(\d+))?/)||[]),f=/flash/.test(n)?1:0;return{n:n,v:(+v[1]||0)*100+(+v[2]||0),f:f}});
+  L.sort(function(a,b){return b.f-a.f||b.v-a.v});if(!L.length)throw new Error('לא נמצא מודל מתאים');AI.gmodel=L[0].n;aiSave();aiNote='✔ נבחר המודל '+L[0].n}).catch(function(e){aiNote='שגיאה: '+e.message}).then(function(){bgRender()})}
+function aiSet(){var g=AI.prov==='gemini';return '<div class="card"><b>🤖 הגדרות AI</b><div class="mut m8">בוחרים ספק ומזינים מפתח API אישי. נשלחים רק נתונים מסוכמים (סכומים לפי חודש וקטגוריה, בלי תיאורים ובלי שמות) לספק שבחרת. המפתח נשמר במכשיר בלבד ולא בגיבוי. עובד באפליקציה המותקנת.</div><div class="row m8">'+[['claude','Claude (Anthropic)'],['gemini','Gemini (Google)']].map(function(x){return '<button class="chip'+((g?'gemini':'claude')===x[0]?' on':'')+'" data-a="aiprov" data-i="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><label class="f m8">מפתח API '+(g?'(Google AI Studio)':'(Anthropic)')+'<input id="aik" type="password" value="'+esc(aiKey()||'')+'"></label><label class="f m8">מודל<input id="aim" value="'+esc(g?gm():(AI.cmodel||'claude-sonnet-5-5'))+'"></label><div class="row m8"><button class="g" data-a="aikey">שמירה</button>'+(g?'<button class="g" data-a="aipick">זהה מודל זמין</button>':'')+'<button class="d" data-a="aikdel">הסרת המפתח</button></div>'+(aiNote?'<div class="m8 '+(aiNote.indexOf('שגיאה')===0?'bad':'ok')+'">'+esc(aiNote)+'</div>':'')+'<div class="mut m8">'+(g?'מפתח ל-Gemini (יש מסלול חינמי): aistudio.google.com/apikey. אם המודל הוצא משימוש, האפליקציה תנסה לעבור לבדו למודל שגוגל ממליצה עליו, או לחץ "זהה מודל זמין".':'מפתח ל-Claude: console.anthropic.com. אם שם המודל השתנה, אפשר לעדכן אותו כאן.')+'</div></div>'}
+var aiBusyNote='',BUSY='השירות עמוס כרגע (ביקוש גבוה). נסו שוב בעוד דקה.';
+function isBusyErr(msg,code){return code===503||code===429||code===529||/high demand|overload|unavailable|try again later|quota|rate.?limit/i.test(msg||'')}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function busyErr(){var e=new Error(BUSY);e.busy=true;return e}
+function gemModels(){return fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':AI.gkey}}).then(function(r){return r.json()}).then(function(j){if(j.error)throw new Error(j.error.message||'שגיאה');
+ var L=(j.models||[]).filter(function(m){return(m.supportedGenerationMethods||[]).indexOf('generateContent')>=0&&/models\/gemini-\d/.test(m.name)&&!/lite|preview|exp|image|tts|embed|live|vision|thinking|audio/i.test(m.name)}).map(function(m){var n=m.name.slice(7),v=(n.match(/gemini-(\d+)(?:\.(\d+))?/)||[]);return{n:n,v:(+v[1]||0)*100+(+v[2]||0),f:/flash/.test(n)?1:0}});
+ L.sort(function(a,b){return b.f-a.f||b.v-a.v});return L.map(function(x){return x.n})})}
+function gemList(){if(AI.glist&&AI.glist.length)return Promise.resolve(AI.glist);return gemModels().then(function(L){AI.glist=L;aiSave();return L}).catch(function(){return[]})}
+function aiPick(){if(!AI.gkey){aiNote='הזן קודם מפתח Gemini ושמור';bgRender();return}aiNote='מחפש מודל זמין...';bgRender();
+ return gemModels().then(function(L){if(!L.length)throw new Error('לא נמצא מודל מתאים');AI.glist=L;AI.gmodel=L[0];aiSave();aiNote='✔ נבחר המודל '+L[0]}).catch(function(e){aiNote='שגיאה: '+e.message}).then(function(){bgRender()})}
+function geminiCall(pr,retry){var mdl=gm(),delays=[2500,6000,10000];
+ function once(m){return fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':AI.gkey},body:JSON.stringify({contents:[{parts:[{text:pr}]}],generationConfig:{maxOutputTokens:2048}})}).then(function(r){return r.json()})}
+ function tryModel(m,i){return once(m).then(function(j){
+  if(!j.error){var c=(j.candidates||[])[0];aiOut=c&&c.content&&c.content.parts?c.content.parts.map(function(x){return x.text||''}).join(''):'לא התקבלה תשובה';return}
+  var msg=j.error.message||'',sug=(msg.match(/models\/[A-Za-z0-9.\-]+/g)||[]).map(function(x){return x.slice(7)}).filter(function(x){return x!==m})[0];
+  if(!retry&&sug&&/no longer available|not found|not supported|deprecated/i.test(msg)){AI.gmodel=sug;aiSave();return geminiCall(pr,true)}
+  if(isBusyErr(msg,j.error.code)){if(i<delays.length){aiBusyNote='Gemini עמוס כרגע, מנסה שוב ('+(i+1)+'/'+delays.length+')...';bgRender();return wait(delays[i]).then(function(){return tryModel(m,i+1)})}throw busyErr()}
+  throw new Error(msg||'שגיאת AI')})}
+ return tryModel(mdl,0).catch(function(e){if(!e.busy)throw e;
+  return gemList().then(function(L){var alts=L.filter(function(x){return x!==mdl}).slice(0,2),p=Promise.reject(e);alts.forEach(function(m){p=p.catch(function(){aiBusyNote='עוברים זמנית למודל '+m+'...';bgRender();return tryModel(m,2)})});return p})})}
+function claudeCall(pr){return fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':AI.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:AI.cmodel||'claude-sonnet-5-5',max_tokens:900,messages:[{role:'user',content:pr}]})}).then(function(r){return r.json()}).then(function(j){if(j.error){if(/overload|rate/i.test((j.error.type||'')+' '+(j.error.message||'')))throw busyErr();throw new Error(j.error.message||'שגיאת AI')}aiOut=(j.content||[]).map(function(b){return b.text||''}).join('')||'לא התקבלה תשובה'})}
+function aiRun(q){if(aiBusy)return;var ks=(AI.prov==='gemini'?['g','c']:['c','g']).filter(function(k){return k==='g'?AI.gkey:AI.key});if(!ks.length){aiErr='הזן מפתח API בהגדרות AI';bgRender();return}
+ aiBusy=true;aiErr='';aiOut='';aiBusyNote='';var pr=aiPrompt(q),p=null,run=function(k){return k==='g'?geminiCall(pr):claudeCall(pr)};
+ ks.forEach(function(k,i){p=i?p.catch(function(e){if(!e.busy)throw e;aiBusyNote='הספק הראשון עמוס, עוברים לספק השני...';bgRender();return run(k)}):run(k)});
+ p.catch(function(e){aiErr='שגיאה: '+(e.message==='Failed to fetch'||e.message==='Load failed'?'אין חיבור, או שהתכונה זמינה רק באפליקציה המותקנת':e.message)}).then(function(){aiBusy=false;aiBusyNote='';bgRender()})}
+var FOLDS={home:['✨ תובנות','🤖 תובנות חכמות','מגמה חודשית'],fin:['הוצאות לפי בן/בת זוג','תקציבים','הוצאות לפי קטגוריה','הכנסות לפי מקור','6 חודשים אחרונים'],more:null};
+function foldAll(h,only,t0){var P=h.split('<div class="card">'),out=P[0],op=(S.ui&&S.ui.fold&&S.ui.fold[t0])||'';
+ for(var i=1;i<P.length;i++){var c=P[i],m=c.match(/<b>(.*?)<\/b>/),t=m?m[1].replace(/<[^>]*>/g,''):'';
+  if(!m||(only&&only.indexOf(t)<0)){out+='<div class="card">'+c;continue}
+  var d=1,re=/<div\b|<\/div>/g,x,end=-1;while((x=re.exec(c))){d+=x[0]==='</div>'?-1:1;if(d===0){end=x.index;break}}
+  if(end<0){out+='<div class="card">'+c;continue}
+  var inner=c.slice(0,end).replace(m[0],''),rest=c.slice(end+6),isOpen=op===t;
+  out+='<div class="card fold"><div class="fh" data-a="fold" data-i="'+esc(t)+'"><b>'+m[1]+'</b><span class="chev">'+(isOpen?'⌃':'⌄')+'</span></div>'+(isOpen?'<div class="fb">'+inner+'</div>':'')+'</div>'+rest}
+ return out}
+function foldView(tb,h){return FOLDS.hasOwnProperty(tb)?foldAll(h,FOLDS[tb],tb):h}
+function topicOf(code){return crypto.subtle.digest('SHA-256',new TextEncoder().encode('fm-topic:'+code)).then(function(b){return 'fm'+Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('').slice(0,28)})}
+function ntfyPost(topic,text){return fetch('https://ntfy.sh/'+topic,{method:'POST',body:text}).then(function(r){return r.json()})}
+function ntfyGet(topic){return fetch('https://ntfy.sh/'+topic+'/json?poll=1&since=all').then(function(r){return r.text()}).then(function(t){return t.split('\n').filter(Boolean).map(function(l){try{return JSON.parse(l)}catch(e){return null}}).filter(function(e){return e&&e.event==='message'})})}
+function pairCancel(){if(TG.pair&&TG.pair.topic)ntfyPost(TG.pair.topic,'REVOKED').catch(function(){});TG.pair=null;tgSave();pairCode=''}
+function pairDone(){pairCancel();pairMsg='✔ מכשיר נוסף חובר. הקוד בוטל ולא ניתן להשתמש בו שוב.';pairCls='ok'}
+function pairIssue(){if(!window.crypto||!crypto.subtle){pairSet('המכשיר לא תומך בהצפנה','bad');return}
+ if(!TG.token||!TG.chat){pairSet('חבר קודם את הבוט (עוד ← חיבור לטלגרם)','bad');return}
+ var al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(10)),code='',exp=Date.now()+10*60000,salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),topic;
+ for(var i=0;i<10;i++)code+=al[r[i]%32];TG.sync=true;TG.dev=TG.dev||uid();tgSave();pairMsg='מנפיק...';pairCls='mut';
+ return topicOf(code).then(function(t){topic=t;return kdf(code,salt,'encrypt')}).then(function(k){return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(JSON.stringify({t:TG.token,c:TG.chat,x:exp})))}).then(function(ct){var all=new Uint8Array(28+ct.byteLength);all.set(salt,0);all.set(iv,16);all.set(new Uint8Array(ct),28);return ntfyPost(topic,'FM2.'+b64(all))}).then(function(){TG.pair={topic:topic,exp:exp};tgSave();pairCode=code.slice(0,5)+'-'+code.slice(5);return syncNow()}).then(function(){pairSet('ממתין לחיבור המכשיר השני...','mut')}).catch(function(e){pairSet('שגיאה: '+(e.message==='Failed to fetch'?'אין חיבור לאינטרנט':e.message),'bad')})}
+function pairJoin(){var code=val('pjc').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!window.crypto||!crypto.subtle){pairSet('המכשיר לא תומך בהצפנה','bad');return}if(code.length<10){pairSet('הזן את הקוד המלא (10 תווים)','bad');return}pairMsg='מתחבר...';pairCls='mut';bgRender();
+ return topicOf(code).then(ntfyGet).then(function(ev){if(!ev.length)throw new Error('notfound');if(ev.some(function(e){return e.message==='REVOKED'}))throw new Error('used');var m=ev.filter(function(e){return/^FM2\./.test(e.message)})[0];if(!m)throw new Error('notfound');var raw=unb64(m.message.slice(4));
+  return kdf(code,raw.slice(0,16),'decrypt').then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(16,28)},k,raw.slice(28))})}).then(function(buf){var o=JSON.parse(new TextDecoder().decode(buf));if(o.x<Date.now())throw new Error('expired');TG.token=o.t;TG.chat=o.c;TG.sync=true;TG.dev=uid();TG.hello=true;TG.seen='';tgSave();pairMsg='✔ המכשיר חובר. מסנכרן...';pairCls='ok';return syncNow()}).then(function(){pairSet('✔ המכשיר חובר ומסונכרן','ok')}).catch(function(e){var m=e&&e.message;pairSet(m==='expired'?'הקוד פג תוקף. בקשו קוד חדש':m==='used'?'הקוד כבר נוצל או בוטל. בקשו קוד חדש':m==='notfound'?'הקוד לא נמצא או שפג תוקפו':m==='Failed to fetch'?'אין חיבור לאינטרנט':'קוד שגוי','bad')})}
+function pairView(){var cn=TG.token&&TG.chat,P=TG.pair,til=P?new Date(P.exp).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}):'';
+ return '<h2>חיבור בן/בת זוג</h2><div class="card"><b>① במכשיר הראשון: הנפקת קוד</b><div class="mut m8">נוצר קוד חד-פעמי תקף 10 דקות. אין צורך בטלגרם במכשיר השני.</div>'+
+ (P?(pairCode?'<div class="big" style="text-align:center;letter-spacing:4px;margin:14px 0">'+pairCode+'</div>':'<div class="mut m8">הקוד הונפק אך לא מוצג שוב. בטל והנפק מחדש.</div>')+'<div class="mut" style="text-align:center">תקף עד '+til+'</div><button class="g m8" data-a="paircancel" style="width:100%">ביטול הקוד</button>':'<button class="m8" data-a="pairissue" style="width:100%"'+(cn?'':' disabled')+'>הנפק קוד חד-פעמי</button>'+(cn?'':'<div class="mut m8">קודם מחברים את הבוט: עוד ← חיבור לטלגרם.</div>'))+'</div>'+
+ '<div class="card"><b>② במכשיר השני: הזנת הקוד</b><label class="f m8">הקוד<input id="pjc" placeholder="XXXXX-XXXXX" autocapitalize="characters"></label><button class="m8" data-a="pairjoin" style="width:100%">חבר מכשיר</button></div>'+
+ (pairMsg?'<div class="card '+pairCls+'">'+esc(pairMsg)+'</div>':'')+
+ '<details class="card"><summary class="mut">איך זה עובד ומה בטיחותי</summary><div class="mut m8">הקוד מצפין את פרטי החיבור, והם מועברים כקובץ מוצפן דרך שירות ההודעות הציבורי ntfy.sh, שלא רואה את התוכן. רק מי שיש לו את הקוד יכול לפענח. אחרי חיבור, או אחרי ביטול, הקוד מסומן כמבוטל והמכשיר השני לא יקבל אותו שוב. הקוד פג אחרי 10 דקות. חשוב: אל תשתפו אותו עם אחרים. לא צריך קבוצת טלגרם, ובן/בת הזוג לא צריכים טלגרם. המכשירים מסתנכרנים דרך אותו בוט.</div></details>'}
+function shopAdd(t){t=(t||'').trim();if(!t)return false;var m=t.match(/^(.*?)\s+(\d+)$/),n=m?m[1].trim():t,q=m?m[2]:'';S.shop=S.shop||[];var ex=S.shop.filter(function(x){return x.n===n})[0];if(ex){if(!ex.d)return 'dup';ex.d=false;if(q)ex.q=q;return true}S.shop.push({id:uid(),n:n,q:q,d:false});S.sh=S.sh||{};S.sh[n]=(S.sh[n]||0)+1;return true}
+function shopText(){var L=(S.shop||[]).filter(function(x){return!x.d});return L.length?'🛒 רשימת קניות:\n'+L.map(function(x){return '• '+x.n+(x.q?' ×'+x.q:'')}).join('\n'):'רשימת הקניות ריקה'}
+function shopView(){var all=S.shop||[],todo=all.filter(function(x){return!x.d}),done=all.filter(function(x){return x.d}),H=S.sh||{},cur={};todo.forEach(function(x){cur[x.n]=1});
+ var sug=Object.keys(H).filter(function(n){return!cur[n]}).sort(function(a,b){return H[b]-H[a]}).slice(0,8);
+ var row=function(x){return '<div class="row sp item" data-sw data-swl="shdel" data-i="'+x.id+'"><div class="row" style="flex-wrap:nowrap;gap:12px;flex:1;cursor:pointer" data-a="shtog" data-i="'+x.id+'"><span class="ck'+(x.d?' on':'')+'">'+(x.d?'✓':'')+'</span><span style="'+(x.d?'text-decoration:line-through;opacity:.5':'')+'">'+esc(x.n)+(x.q?' <span class="mut">×'+esc(x.q)+'</span>':'')+'</span></div><button class="d" data-a="shdel" data-i="'+x.id+'">✕</button></div>'};
+ return '<h2>🛒 רשימת קניות</h2><div class="row" style="margin-bottom:10px"><input id="shn" placeholder="מוצר להוספה, למשל: חלב 2"><button data-a="shgo">הוסף</button></div>'+
+ (sug.length?'<div class="row" style="margin-bottom:10px">'+sug.map(function(n){return '<button class="chip" data-a="shadd" data-i="'+esc(n)+'">+ '+esc(n)+'</button>'}).join('')+'</div>':'')+
+ (all.length?'<div class="card"><div class="row sp"><b>'+done.length+' מתוך '+all.length+' נקנו</b>'+(TG.token&&TG.chat?'<button class="g sm" data-a="shsend">שלח לטלגרם</button>':'')+'</div><div class="prog m8"><i style="width:'+Math.round(done.length/all.length*100)+'%"></i></div>'+(todo.length?todo.map(row).join(''):'<div class="mut m8">הכול נקנה ✓</div>')+(done.length?'<div class="sec">נקנו</div>'+done.map(row).join('')+'<button class="g m8" data-a="shclr" style="width:100%">נקה את מה שנקנה</button>':'')+'</div>':'<div class="empty">הרשימה ריקה. הוסף מוצרים למעלה, ובקניה סמן וי על מה שנלקח.</div>')}
+var views={
+home:function(){var cm=today().slice(0,7),I=sum(mTx(cm,'in')),E=sum(mTx(cm,'out')),pm=addMo(cm,-1),pn=sum(mTx(pm,'in'))-sum(mTx(pm,'out')),net=I-E,dl=pn?Math.round((net-pn)/Math.abs(pn)*100):null,al=attnList(),rec=S.tx.slice().sort(function(a,b){return a.date<b.date?1:-1}).slice(0,5);
+ return '<div class="card sum"><div class="mut">נטו ב'+mname(cm)+'</div><div class="big '+(net>=0?'ok':'bad')+'">'+fmt(net)+'</div><div class="mut">'+(dl==null?'אין נתוני חודש קודם להשוואה':(dl>=0?'▲ ':'▼ ')+Math.abs(dl)+'% לעומת החודש הקודם')+'</div><div class="grid2"><div><div class="mut">הכנסות</div><b class="ok">'+fmt(I)+'</b></div><div><div class="mut">הוצאות</div><b class="bad">'+fmt(E)+'</b></div></div></div>'+
+ '<div class="row" style="margin-bottom:10px"><input id="sa" placeholder="הוספה מהירה: 50 שופרסל אשה"><button data-a="smart">הוסף</button></div>'+
+ 
+ '<div class="card"><b>פעילות אחרונה</b>'+(rec.length?rec.map(function(t){return '<div class="row sp item"><div class="row" style="flex-wrap:nowrap;gap:10px">'+catIc(t)+'<span>'+esc(t.desc||t.cat)+'<div class="mut">'+fd(t.date)+whoTag(t)+'</div></span></div><b class="'+(t.type==='in'?'ok':'bad')+'">'+(t.type==='in'?'+':'−')+fmt(t.amt)+'</b></div>'}).join(''):'<div class="empty">אין פעילות עדיין<div class="mut m8">להוספה לחצו על ＋ בסרגל התחתון</div></div>')+'</div>'+insightsCard()+aiCard()+chartHtml()},
+attn:function(){var al=attnList();return '<h2>דורש טיפול</h2>'+(TG.token&&TG.chat?'<div class="m8"><button class="g sm" data-a="tgattn">שלח לטלגרם</button></div>':'')+'<div class="card">'+(al.length?al.map(itemRow).join(''):'<div class="empty">הכול מטופל ✓</div>')+'</div>'},
+cal:function(){var y=+calM.slice(0,4),mo=+calM.slice(5)-1,f=new Date(y,mo,1).getDay(),dm=new Date(y,mo+1,0).getDate(),ev={},add=function(d,k){ev[d]=ev[d]||{};ev[d][k]=1};
+ S.tx.forEach(function(t){add(t.date,t.type==='in'?'i':'o')});
+ var col={p:'var(--warn)',i:'var(--ok)',o:'var(--bad)',s:'var(--ac)'},c='',k;
+ ['א','ב','ג','ד','ה','ו','ש'].forEach(function(d){c+='<div class="mut">'+d+'</div>'});for(k=0;k<f;k++)c+='<div></div>';
+ for(var d=1;d<=dm;d++){var iso=calM+'-'+pad(d),e=ev[iso]||{};c+='<div class="cd'+(iso===calD?' sel':'')+(iso===today()?' t':'')+'" data-a="calsel" data-i="'+iso+'">'+d+'<div class="dots">'+Object.keys(e).map(function(q){return '<i style="background:'+col[q]+'"></i>'}).join('')+'</div></div>'}
+ var ls=[];
+ S.tx.forEach(function(t){if(t.date===calD)ls.push((t.type==='in'?'＋ ':'－ ')+(t.desc||t.cat)+' · '+fmt(t.amt))});
+ return '<h2>לוח שנה</h2><div class="card"><div class="row sp"><button class="g sm" data-a="calm" data-i="-1">›</button><b>'+mname(calM)+'</b><button class="g sm" data-a="calm" data-i="1">‹</button></div><div class="cg">'+c+'</div><div class="mut m8">🟢 הכנסה · 🔴 הוצאה</div></div><div class="card"><b>'+fd(calD)+'</b>'+(ls.length?ls.map(function(x){return '<div class="item">'+esc(x)+'</div>'}).join(''):'<div class="mut m8">אין אירועים ביום זה</div>')+'</div>'},
+more:function(){return '<h2>עוד</h2><div class="card">'+[['pair','חיבור בן/בת זוג'],['cal','לוח שנה'],['maaser','מעשרות']].map(function(x){return '<div class="row sp item" data-a="goto" data-t="'+x[0]+'"><span>'+x[1]+'</span><span class="mut">›</span></div>'}).join('')+'</div>'+aiSet()+yearCard()+catCard()+budCard()+recCard()+updCard()+permCard()+themeCard()+syncCard()+tgCard()+backupCard()+testCard()+wipeCard()},
+pair:function(){return pairView()},
+shop:function(){return shopView()},
+fin:function(){var I=fw(mTx(mon,'in')),E=fw(mTx(mon,'out')),ms=[],y=+mon.slice(0,4),mo=+mon.slice(5)-1;
+ for(var n=0;n<6;n++){var d=new Date(y,mo-n,1),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');ms.push([k,sum(mTx(k,'in')),sum(mTx(k,'out'))])}
+ var list=fw(S.tx.filter(function(t){return t.date.slice(0,7)===mon})).sort(function(a,b){return b.date<a.date?-1:1});
+ return '<h2>ניהול פיננסי</h2><div class="card row sp"><button class="g sm" data-a="mshift" data-i="-1">›</button><b>'+mname(mon)+'</b><button class="g sm" data-a="mshift" data-i="1">‹</button></div><div class="row" style="margin-bottom:12px">'+whoChips()+'</div><div class="grid"><div class="card"><div class="mut">הכנסות</div><b class="ok">'+fmt(sum(I))+'</b></div><div class="card"><div class="mut">הוצאות</div><b class="bad">'+fmt(sum(E))+'</b></div></div><div class="card"><div class="mut">נטו החודש</div><div class="big '+(sum(I)-sum(E)>=0?'ok':'bad')+'">'+fmt(sum(I)-sum(E))+'</div></div>'+
+ 
+ whoCard()+budBars()+'<div class="card"><b>הוצאות לפי קטגוריה</b>'+donut(E)+bars(E)+'</div><div class="card"><b>הכנסות לפי מקור</b>'+bars(I)+'</div>'+
+ '<div class="card"><b>6 חודשים אחרונים</b>'+ms.map(function(r){return '<div class="row sp m8"><span>'+r[0].slice(5)+'/'+r[0].slice(0,4)+'</span><span class="ok">'+fmt(r[1])+'</span><span class="bad">'+fmt(r[2])+'</span><b class="'+(r[1]-r[2]>=0?'ok':'bad')+'">'+fmt(r[1]-r[2])+'</b></div>'}).join('')+'</div>'+
+ (list.length?list.map(function(t){return '<div class="card row sp"'+(t.src?'':' data-sw data-swl="deltx" data-i="'+t.id+'"')+'><div class="row" style="flex-wrap:nowrap;gap:10px">'+catIc(t)+'<div><div>'+esc(t.desc||t.cat||'')+'</div><div class="mut">'+fd(t.date)+' · '+esc(t.cat||'')+whoTag(t)+'</div></div></div><div class="row"><b class="'+(t.type==='in'?'ok':'bad')+'">'+(t.type==='in'?'+':'−')+fmt(t.amt)+'</b>'+(t.src?'':'<button class="g sm" data-a="edit" data-t="tx" data-i="'+t.id+'">✎</button><button class="d" data-a="deltx" data-i="'+t.id+'">✕</button>')+'</div></div>'}).join(''):'<div class="empty">אין תנועות בחודש הזה<div class="mut m8">להוספה לחצו על ＋ בסרגל התחתון</div></div>')},
+maaser:function(){var p=sum(S.paid);
+ return '<h2>מעשרות</h2><div class="card"><div class="mut">מעשר שהצטבר ('+S.pct+'% מהכנסות החייבות)</div><b>'+fmt(taxable()*S.pct/100)+'</b><div class="mut m8">הכנסות חייבות: '+fmt(taxable())+' · שולם: '+fmt(p)+'</div><div class="prog m8"><i style="width:'+(taxable()?Math.min(100,sum(S.paid)/(taxable()*S.pct/100)*100):0)+'%"></i></div><div class="mut m8">נותר לתשלום</div><div class="big '+(owed()>0?'warn':'ok')+'">'+fmt(owed())+'</div></div>'+
+ '<div class="card"><div class="row"><input id="mp" type="number" placeholder="סכום ששולם"><button data-a="paym">רישום תשלום</button></div><div class="row m8"><input id="pc" type="number" value="'+S.pct+'" placeholder="אחוז"><button class="g" data-a="setpct">עדכון אחוז</button></div><div class="mut m8">תשלום מעשר נרשם גם כהוצאה במעקב הפיננסי.</div></div>'+
+ (S.paid.length?S.paid.slice().reverse().map(function(x){return '<div class="card row sp"><span>'+fd(x.date)+'</span><div class="row"><b>'+fmt(x.amt)+'</b><button class="g sm" data-a="edit" data-t="paid" data-i="'+x.id+'">✎</button><button class="d" data-a="delpaid" data-i="'+x.id+'">✕</button></div></div>'}).join(''):'<div class="empty">אין תשלומים עדיין</div>')}
+};
+var NAV=[['home','home','בית'],['plus'],['fin','fin','כספים']];
+function snack(msg,pre){undoSnap=pre||null;var e=$('#snack');e.innerHTML='<span>'+esc(msg)+'</span>'+(pre?'<button data-a="undo">בטל</button>':'');e.className='show';clearTimeout(snT);snT=setTimeout(function(){e.className=''},5000)}
+function render(){if(tab!==lastTab){tabHist.push(lastTab);if(tabHist.length>15)tabHist.shift();lastTab=tab}applyCats();applyRec();var el=$('#app');el.innerHTML=foldView(tab,views[tab]());applyTheme();if(fresh){el.classList.remove('pg');void el.offsetWidth;el.classList.add('pg');fresh=false;window.scrollTo(0,scr[tab]||0)}
+ syncRem();$('#hd').innerHTML=hdHtml();
+ $('#nav').innerHTML=NAV.map(function(t){return t[0]==='plus'?'<button class="fab" data-a="sheet" aria-label="הוספה">'+ic('plus',26)+'</button>':'<button class="'+(t[0]===tab?'on':'')+'" data-tab="'+t[0]+'">'+ic(t[1])+'<small>'+t[2]+'</small></button>'}).join('');
+ $('#ov').innerHTML=ovHtml();if(focusShop&&$('#shn')){$('#shn').focus();focusShop=false}if(search&&$('#q'))$('#q').focus();else if((sheet==='exp'||sheet==='inc')&&$('#xa'))$('#xa').focus()}
+var A={
+qexp:function(){tab='fin'},
+bkx:function(){bkTxt=backupJson();bkMsg='✔ הגיבוי כולל: '+S.tx.length+' עסקאות, '+S.paid.length+' תשלומי מעשר ('+fmt(sum(S.paid))+'), '+(S.rec||[]).length+' הוצאות קבועות'},
+bki:function(){try{var o=JSON.parse(val('bk'));if(!(o&&o.tx&&o.paid))throw 0;S=stripBiz(o);delete S._meta;lastSnap=snapOf();if(!S.pct)S.pct=10;if(!S.tpl)S.tpl=[];if(!S.rec)S.rec=[];if(!S.bud)S.bud={};if(!S.shop)S.shop=[];bkTxt='';bkMsg='✔ הנתונים שוחזרו'}catch(e){bkMsg='הטקסט אינו גיבוי תקין'}},
+goto:function(i,t){tab=t;fresh=true;sheet=null;search=false},
+sheet:function(i,t){sheet=t||'menu';if(sheet==='shop'){sheet=null;tab='shop';fresh=true;focusShop=true}},
+closeov:function(){sheet=null;search=false;edit=null},
+srch:function(){search=true;sheet=null},
+go:function(i,t){search=false;if(t==='tx'){var x=S.tx.filter(function(q){return q.id===i})[0];tab='fin';if(x)mon=x.date.slice(0,7)}fresh=true},
+xsave:function(){var inc=sheet==='inc',a=num('xa');if(!a){snack('הזן סכום');return false}var d=val('xd'),c=val('xnc')||val('xc');addCat(inc?'inc':'exp',c);if(d)(S.cm=S.cm||{})[d.toLowerCase()]=c;
+ S.tx.push({id:uid(),type:inc?'in':'out',amt:a,desc:d,cat:c,date:val('xdt')||today(),noM:inc&&!$('#xnm').checked,who:val('xw')});S.last=S.last||{};S.last.who=val('xw');S.last[inc?'ci':'co']=c;
+ if(!inc&&$('#xtp')&&$('#xtp').checked&&d&&!S.tpl.some(function(x){return x.desc===d}))S.tpl.push({desc:d,cat:c,amt:a,who:val('xw')});sheet=null},
+tpl:function(i){var x=S.tpl[i];S.tx.push({id:uid(),type:'out',amt:x.amt,desc:x.desc,cat:x.cat,date:today(),who:x.who});sheet=null},
+undo:function(){if(undoSnap){S=JSON.parse(undoSnap);undoSnap=null;$('#snack').className=''}},
+chper:function(i){chPer=+i;chSel=''},chsel:function(i){chSel=i},
+calm:function(i){calM=addMo(calM,+i)},calsel:function(i){calD=i},
+tgconnect:function(){tgConnect()},
+tgsend:function(){tgRead();tgMsg='שולח...';tgCls='mut';tgSend()},
+tgpull:function(){tgRead();tgMsg='מושך...';tgCls='mut';tgPull()},
+tgsum:function(){tgText(sumText()).then(function(){tgSet('✔ נשלח','ok')}).catch(tgErr)},
+tgattn:function(){tgText(attnText()).then(function(){tgSet('✔ נשלח','ok')}).catch(tgErr)},
+tgtest:function(){tgText('✅ הודעת בדיקה מ-FamilyManager').then(function(){tgSet('✔ נשלח','ok')}).catch(tgErr)},
+tgdis:function(){TG={};tgSave();tgMsg='';syncRem()},
+theme:function(i){S.ui=S.ui||{};S.ui.theme=i},
+mshift:function(i){mon=addMo(mon,+i);S.ui=S.ui||{};S.ui.mon=mon},
+osapp:function(){try{Android.openSettings('app')}catch(e){}},
+osnotif:function(){try{Android.openSettings('notif')}catch(e){}},
+updsave:function(){try{Android.setUpdateUrl(val('uu'));updMsg='✔ הכתובת נשמרה'}catch(e){}},
+updcheck:function(){try{updMsg='בודק...';Android.checkUpdate()}catch(e){}},
+updfile:function(){try{updMsg='בחר את קובץ העדכון (.html)';Android.pickUpdate()}catch(e){}},
+updapply:function(){try{Android.applyUpdate()}catch(e){}},
+updapk:function(){try{updMsg='מוריד...';if(Android.installApk)Android.installApk(updApk);else Android.openUrl(updApk)}catch(e){}},
+edit:function(i,t){edit={k:t,id:i};sheet=null;search=false},
+esave:function(){var k=edit.k,id=edit.id;
+ if(k==='tx'){var o=S.tx.filter(function(x){return x.id===id})[0],a=num('ea');if(!a){snack('הזן סכום');return false}o.amt=a;o.desc=val('ed');o.cat=val('ec');o.who=val('ew');o.date=val('edt')||o.date;if(o.type==='in')o.noM=!$('#enm').checked}
+ else{var p0=S.paid.filter(function(x){return x.id===id})[0],a2=num('ea');if(!a2){snack('הזן סכום');return false}p0.amt=a2;p0.date=val('edt')||p0.date;S.tx.forEach(function(t){if(t.src==='p'+p0.id){t.amt=p0.amt;t.date=p0.date}})}
+ edit=null},
+recadd:function(){var a=num('ra'),d=val('rd');if(!a||!d){snack('מלא תיאור וסכום');return false}S.rec=S.rec||[];S.rec.push({id:uid(),desc:d,amt:a,day:Math.min(28,Math.max(1,num('rday')||1)),cat:val('rc'),who:val('rw')})},
+recdel:function(i){S.rec=(S.rec||[]).filter(function(r){return r.id!==i})},
+tgcsv:function(){tgMsg='שולח...';tgCls='mut';tgCsv()},
+whof:function(i){S.ui=S.ui||{};S.ui.who=i},
+budset:function(){var a=num('ba');if(!a)return false;S.bud=S.bud||{};S.bud[val('bc')]=a},
+buddel:function(i){delete S.bud[i]},
+wipe:function(){if(!wipeArm){wipeArm=true;return false}wipeArm=false;S={tx:[],paid:[],pct:10,tpl:[],last:{},rec:[],bud:{},shop:[],sh:{},del:{},ui:S.ui||{}};lastSnap=snapOf()},
+catadd:function(){var n=val('cn');if(!n){snack('הזן שם לקטגוריה');return false}addCat(val('ck'),n,val('ce'))},
+catdel:function(i,t){var c=cx();if(c[t].length<=1)return false;c[t]=c[t].filter(function(x){return x!==i});applyCats()},
+smart:function(){var t=val('sa');if(!t)return false;var wm=t.match(/\s+(בעל|אשה|משותף)$/),who=wm?({'בעל':'h','אשה':'w','משותף':'s'})[wm[1]]:'';if(wm)t=t.replace(/\s+(בעל|אשה|משותף)$/,'');
+ var inc=/^(\+|הכנסה)/.test(t);t=t.replace(/^(\+|-|הוצאה|הכנסה)\s*/,'');var m=t.match(/^(\d+(?:\.\d+)?)\s*(.*)$/)||t.match(/^(.*?)\s+(\d+(?:\.\d+)?)$/);if(!m){snack('פורמט: 50 שופרסל');return false}
+ var a,d;if(/^\d/.test(m[1])){a=+m[1];d=m[2]}else{d=m[1];a=+m[2]}var lc=(S.cm||{})[d.toLowerCase()],c=lc||(inc?'אחר':'כללי');if(!lc&&!inc)KW.forEach(function(k){if(k[1].test(d))c=k[0]});
+ S.tx.push({id:uid(),type:inc?'in':'out',amt:a,desc:d,cat:c,date:today(),who:who})},
+aipick:function(){aiPick()},
+aiprov:function(i){AI.prov=i;aiSave();aiOut='';aiErr=''},
+aikey:function(){if(AI.prov==='gemini'){AI.gkey=val('aik');AI.gmodel=val('aim');aiNote=''}else{AI.key=val('aik');AI.cmodel=val('aim')}aiSave();aiErr=''},
+aikdel:function(){if(AI.prov==='gemini')delete AI.gkey;else delete AI.key;aiSave();aiOut=''},
+aiask:function(){aiRun(val('aq'))},
+aisum:function(){aiRun('')},
+synccode:function(){syncShow=!syncShow},
+syncnow:function(){tgMsg='מסנכרן...';tgCls='mut';syncNow().then(function(){tgSet('✔ סונכרן','ok')})},
+syncjoin:function(){try{var c=atob(val('sjc')).split('|');if(!c[0]||!c[1])throw 0;TG.token=c[0];TG.chat=c[1];TG.sync=true;TG.dev=TG.dev||uid();tgSave();tgMsg='✔ המכשיר חובר. מסנכרן...';tgCls='ok';setTimeout(syncNow,300)}catch(e){tgMsg='קוד חיבור לא תקין';tgCls='bad'}},
+pairissue:function(){pairIssue()},
+paircancel:function(){pairCancel();pairMsg='הקוד בוטל';pairCls='mut'},
+pairjoin:function(){pairJoin()},
+fold:function(i){S.ui=S.ui||{};S.ui.fold=S.ui.fold||{};S.ui.fold[tab]=S.ui.fold[tab]===i?'':i},
+shgo:function(){var r=shopAdd(val('shn'));if(r==='dup'){snack('כבר ברשימה');return false}if(r===false)return false;focusShop=true},
+shadd:function(i){var r=shopAdd(i);if(r==='dup'){snack('כבר ברשימה');return false}if(r===false)return false},
+shtog:function(i){var x=(S.shop||[]).filter(function(q){return q.id===i})[0];if(x)x.d=!x.d},
+shdel:function(i){S.shop=(S.shop||[]).filter(function(q){return q.id!==i})},
+shclr:function(){S.shop=(S.shop||[]).filter(function(q){return!q.d})},
+shsend:function(){tgText(shopText()).then(function(){tgSet('✔ הרשימה נשלחה','ok')}).catch(tgErr)},
+tdet:function(){testTxt=val('tt');testRes=testTxt?parseN(testTxt):null},
+tex:function(){testTxt=SAMPLES[tI++%SAMPLES.length];testRes=null},
+tsave:function(){S.tx.push({id:uid(),type:'out',amt:num('ta'),desc:val('td'),cat:val('tc'),date:today()});testRes=null;testTxt=''},
+tno:function(){testRes=null},
+addtx:function(){var a=num('fa');if(!a)return;var t=val('ft');S.tx.push({id:uid(),type:t,amt:a,desc:val('fdc'),cat:val('fc'),date:val('fdt')||today(),noM:t==='in'&&!$('#fnm').checked})},
+deltx:function(i){S.tx=S.tx.filter(function(t){return t.id!==i})},
+paym:function(){var a=num('mp');if(a>0){var id=uid();S.paid.push({id:id,amt:a,date:today()});S.tx.push({id:uid(),type:'out',amt:a,desc:'תשלום מעשר',cat:'מעשר',date:today(),src:'p'+id})}},
+delpaid:function(i){S.paid=S.paid.filter(function(x){return x.id!==i});S.tx=S.tx.filter(function(t){return t.src!=='p'+i})},
+setpct:function(){var p=num('pc');if(p>0&&p<=100)S.pct=p}
+};
+var DEL={shdel:1,shclr:1,catdel:1,wipe:1,buddel:1,deltx:1,delpaid:1,recdel:1},TOAST={addtx:'נוסף',paym:'התשלום נרשם',xsave:'נשמר',tpl:'נוסף מתבנית',setpct:'האחוז עודכן',shadd:'נוסף לרשימה',aikey:'המפתח נשמר',smart:'נוסף',catadd:'הקטגוריה נוספה',budset:'התקציב נשמר',recadd:'נוספה הוצאה קבועה'};
+function run(a,i,t){try{if(navigator.vibrate&&!(S.ui&&S.ui.novib))navigator.vibrate(8)}catch(e){}confirmDel=null;if(a!=='wipe')wipeArm=false;var pre=JSON.stringify(S),r=A[a](i,t);save();render();if(r===false)return;if((DEL[a]||a==='esave')&&pre!==JSON.stringify(S))snack(a==='esave'?'עודכן':'נמחק',pre);else if(TOAST[a])snack(TOAST[a])}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-tab],[data-a]');if(!b)return;
+ if(b.dataset.tab){scr[tab]=window.scrollY||0;tab=b.dataset.tab;sheet=null;search=false;edit=null;fresh=true;render();return}
+ run(b.dataset.a,b.dataset.i,b.dataset.t)});
+document.addEventListener('touchstart',function(e){swEl=e.target.closest('[data-sw]');sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',function(e){if(!swEl)return;var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>80&&Math.abs(dy)<40){var a=dx<0?swEl.dataset.swl:swEl.dataset.swr;if(a)run(a,swEl.dataset.i)}swEl=null},{passive:true});
+document.addEventListener('input',function(e){var t=e.target;if(t.id==='q')$('#sr').innerHTML=srHtml(t.value);
+ if(t.id==='xd'&&sheet==='exp'){KW.forEach(function(k){if(k[1].test(t.value))$('#xc').value=k[0]});var lc=(S.cm||{})[t.value.trim().toLowerCase()];if(lc&&EXP.indexOf(lc)>=0)$('#xc').value=lc}});
+document.addEventListener('change',function(e){var t=e.target;
+ if(t.id==='fm'&&t.value){mon=t.value;S.ui={mon:mon};save();render()}
+ if(t.id==='tga'){TG.auto=t.checked;tgSave()}
+ if(t.id==='nvb'){S.ui=S.ui||{};S.ui.novib=t.checked;save()}
+ if(t.id==='tgsy'){TG.sync=t.checked;TG.dev=TG.dev||uid();tgSave()}
+ if(t.id==='tgn'){TG.notif=t.checked;tgSave();syncRem()}
+ if(t.id==='tgcm'){TG.cmds=t.checked;tgSave()}
+ if(t.id==='ft')$('#fc').innerHTML=opts(t.value==='in'?INC:EXP)});
+try{if(window.Android&&Android.saveData)Android.saveData(JSON.stringify(S))}catch(e){}
+try{if(window.Android&&Android.getUpdateUrl&&Android.getUpdateUrl()&&localStorage.getItem('updD')!==today()){localStorage.setItem('updD',today());Android.checkUpdate()}}catch(e){}
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target){if(e.target.id==='sa')run('smart');if(e.target.id==='shn')run('shgo')}});
+setInterval(tgPoll,15000);setTimeout(tgPoll,1500);
+function importPending(a){try{a.forEach(function(x){S.tx.push({id:uid(),type:'out',amt:x.amt,desc:x.desc,cat:x.cat,date:x.date})});save();bgRender()}catch(e){}}
+render();
+try{if(window.Android&&Android.bootOk)Android.bootOk()}catch(e){}
+</script>
+</body>
+</html>
