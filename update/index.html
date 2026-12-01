@@ -134,6 +134,7 @@ header b{font-weight:700;letter-spacing:-.2px}
 .col.sel .bars i{filter:saturate(1.2)}
 .item{border-top:1px solid var(--bd)}
 .ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.fold{padding:12px 16px}.fh{display:flex;justify-content:space-between;align-items:center;cursor:pointer;min-height:30px}.fh b{font-size:16px}.chev{color:var(--mut);font-size:18px;line-height:1}.fold .fb{margin-top:10px}
 </style>
 </head>
 <body>
@@ -281,7 +282,7 @@ function restoreForm(o){for(var k in o){var e=$('#'+k);if(e){if(e.type==='checkb
 function bgRender(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){pendR=true;return}var st=snapForm();render();restoreForm(st)}
 document.addEventListener('focusout',function(){if(pendR)setTimeout(function(){var a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))){pendR=false;bgRender()}},400)});
 document.addEventListener('focusin',function(e){var t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))setTimeout(function(){try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},350)});
-var WEBV=15,updMsg='',updReady=false,updApk='';
+var WEBV=17,updMsg='',updReady=false,updApk='';
 window.onUpdate=function(r){updMsg=r.status==='ready'?'✔ הורד עדכון לגרסה '+r.version:r.status==='latest'?'✔ הגרסה מעודכנת ('+r.version+')':'שגיאה: '+(r.msg||'');updReady=r.status==='ready';updApk=r.apk||'';bgRender()};
 function updCard(){var W=window.Android,ok=W&&W.setUpdateUrl;return '<div class="card"><div class="row sp"><b>⬆️ עדכונים</b><span class="chip">גרסה '+WEBV+'</span></div>'+(ok?'<label class="f m8">כתובת עדכונים (תיקיית GitHub)<input id="uu" value="'+esc(W.getUpdateUrl())+'" placeholder="https://raw.githubusercontent.com/USER/REPO/main/"></label><div class="row m8"><button class="g" data-a="updsave">שמירה</button><button data-a="updcheck">בדוק עדכון</button></div>'+(W.pickUpdate?'<button class="g m8" data-a="updfile" style="width:100%">📂 העלאת קובץ עדכון מהטלפון</button>':'')+(updReady?'<button class="m8" data-a="updapply" style="width:100%">עדכון מוכן, החל עכשיו</button>':'')+(updApk?'<button class="g m8" data-a="updapk" style="width:100%">יש גרסת אפליקציה חדשה, הורד והתקן</button>':''):'<div class="mut m8">זמין באפליקציה המותקנת.</div>')+(updMsg?'<div class="m8 '+(updMsg.indexOf('שגיאה')===0?'bad':'ok')+'">'+esc(updMsg)+'</div>':'')+'<div class="mut m8">העדכונים מוחלים בלי למחוק נתונים. הכתובת היא תיקיית ריפו ציבורי שמכיל את index.html ו-version.json.</div></div>'}
 function backupJson(){return JSON.stringify(Object.assign({},S,{_meta:{v:WEBV,at:new Date().toISOString(),tx:S.tx.length,sales:S.sales.length,meds:S.meds.length,maaserPaid:S.paid.length,maaserTotal:sum(S.paid),dev:TG.dev}}))}
@@ -450,6 +451,35 @@ function aiRun(q){if(aiBusy)return;var ks=(AI.prov==='gemini'?['g','c']:['c','g'
  aiBusy=true;aiErr='';aiOut='';aiBusyNote='';var pr=aiPrompt(q),p=null,run=function(k){return k==='g'?geminiCall(pr):claudeCall(pr)};
  ks.forEach(function(k,i){p=i?p.catch(function(e){if(!e.busy)throw e;aiBusyNote='הספק הראשון עמוס, עוברים לספק השני...';bgRender();return run(k)}):run(k)});
  p.catch(function(e){aiErr='שגיאה: '+(e.message==='Failed to fetch'||e.message==='Load failed'?'אין חיבור, או שהתכונה זמינה רק באפליקציה המותקנת':e.message)}).then(function(){aiBusy=false;aiBusyNote='';bgRender()})}
+var FOLDS={home:['✨ תובנות','🤖 תובנות חכמות','מגמה חודשית'],fin:['הוצאות לפי בן/בת זוג','תקציבים','הוצאות לפי קטגוריה','הכנסות לפי מקור','6 חודשים אחרונים'],more:null};
+function foldAll(h,only,t0){var P=h.split('<div class="card">'),out=P[0],op=(S.ui&&S.ui.fold&&S.ui.fold[t0])||'';
+ for(var i=1;i<P.length;i++){var c=P[i],m=c.match(/<b>(.*?)<\/b>/),t=m?m[1].replace(/<[^>]*>/g,''):'';
+  if(!m||(only&&only.indexOf(t)<0)){out+='<div class="card">'+c;continue}
+  var d=1,re=/<div\b|<\/div>/g,x,end=-1;while((x=re.exec(c))){d+=x[0]==='</div>'?-1:1;if(d===0){end=x.index;break}}
+  if(end<0){out+='<div class="card">'+c;continue}
+  var inner=c.slice(0,end).replace(m[0],''),rest=c.slice(end+6),isOpen=op===t;
+  out+='<div class="card fold"><div class="fh" data-a="fold" data-i="'+esc(t)+'"><b>'+m[1]+'</b><span class="chev">'+(isOpen?'⌃':'⌄')+'</span></div>'+(isOpen?'<div class="fb">'+inner+'</div>':'')+'</div>'+rest}
+ return out}
+function foldView(tb,h){return FOLDS.hasOwnProperty(tb)?foldAll(h,FOLDS[tb],tb):h}
+function topicOf(code){return crypto.subtle.digest('SHA-256',new TextEncoder().encode('fm-topic:'+code)).then(function(b){return 'fm'+Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('').slice(0,28)})}
+function ntfyPost(topic,text){return fetch('https://ntfy.sh/'+topic,{method:'POST',body:text}).then(function(r){return r.json()})}
+function ntfyGet(topic){return fetch('https://ntfy.sh/'+topic+'/json?poll=1&since=all').then(function(r){return r.text()}).then(function(t){return t.split('\n').filter(Boolean).map(function(l){try{return JSON.parse(l)}catch(e){return null}}).filter(function(e){return e&&e.event==='message'})})}
+function pairCancel(){if(TG.pair&&TG.pair.topic)ntfyPost(TG.pair.topic,'REVOKED').catch(function(){});TG.pair=null;tgSave();pairCode=''}
+function pairDone(){pairCancel();pairMsg='✔ מכשיר נוסף חובר. הקוד בוטל ולא ניתן להשתמש בו שוב.';pairCls='ok'}
+function pairIssue(){if(!window.crypto||!crypto.subtle){pairSet('המכשיר לא תומך בהצפנה','bad');return}
+ if(!TG.token||!TG.chat){pairSet('חבר קודם את הבוט (עוד ← חיבור לטלגרם)','bad');return}
+ var al='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(10)),code='',exp=Date.now()+10*60000,salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),topic;
+ for(var i=0;i<10;i++)code+=al[r[i]%32];TG.sync=true;TG.dev=TG.dev||uid();tgSave();pairMsg='מנפיק...';pairCls='mut';
+ return topicOf(code).then(function(t){topic=t;return kdf(code,salt,'encrypt')}).then(function(k){return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(JSON.stringify({t:TG.token,c:TG.chat,x:exp})))}).then(function(ct){var all=new Uint8Array(28+ct.byteLength);all.set(salt,0);all.set(iv,16);all.set(new Uint8Array(ct),28);return ntfyPost(topic,'FM2.'+b64(all))}).then(function(){TG.pair={topic:topic,exp:exp};tgSave();pairCode=code.slice(0,5)+'-'+code.slice(5);return syncNow()}).then(function(){pairSet('ממתין לחיבור המכשיר השני...','mut')}).catch(function(e){pairSet('שגיאה: '+(e.message==='Failed to fetch'?'אין חיבור לאינטרנט':e.message),'bad')})}
+function pairJoin(){var code=val('pjc').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!window.crypto||!crypto.subtle){pairSet('המכשיר לא תומך בהצפנה','bad');return}if(code.length<10){pairSet('הזן את הקוד המלא (10 תווים)','bad');return}pairMsg='מתחבר...';pairCls='mut';bgRender();
+ return topicOf(code).then(ntfyGet).then(function(ev){if(!ev.length)throw new Error('notfound');if(ev.some(function(e){return e.message==='REVOKED'}))throw new Error('used');var m=ev.filter(function(e){return/^FM2\./.test(e.message)})[0];if(!m)throw new Error('notfound');var raw=unb64(m.message.slice(4));
+  return kdf(code,raw.slice(0,16),'decrypt').then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(16,28)},k,raw.slice(28))})}).then(function(buf){var o=JSON.parse(new TextDecoder().decode(buf));if(o.x<Date.now())throw new Error('expired');TG.token=o.t;TG.chat=o.c;TG.sync=true;TG.dev=uid();TG.hello=true;TG.seen='';tgSave();pairMsg='✔ המכשיר חובר. מסנכרן...';pairCls='ok';return syncNow()}).then(function(){pairSet('✔ המכשיר חובר ומסונכרן','ok')}).catch(function(e){var m=e&&e.message;pairSet(m==='expired'?'הקוד פג תוקף. בקשו קוד חדש':m==='used'?'הקוד כבר נוצל או בוטל. בקשו קוד חדש':m==='notfound'?'הקוד לא נמצא או שפג תוקפו':m==='Failed to fetch'?'אין חיבור לאינטרנט':'קוד שגוי','bad')})}
+function pairView(){var cn=TG.token&&TG.chat,P=TG.pair,til=P?new Date(P.exp).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}):'';
+ return '<h2>חיבור בן/בת זוג</h2><div class="card"><b>① במכשיר הראשון: הנפקת קוד</b><div class="mut m8">נוצר קוד חד-פעמי תקף 10 דקות. אין צורך בטלגרם במכשיר השני.</div>'+
+ (P?(pairCode?'<div class="big" style="text-align:center;letter-spacing:4px;margin:14px 0">'+pairCode+'</div>':'<div class="mut m8">הקוד הונפק אך לא מוצג שוב. בטל והנפק מחדש.</div>')+'<div class="mut" style="text-align:center">תקף עד '+til+'</div><button class="g m8" data-a="paircancel" style="width:100%">ביטול הקוד</button>':'<button class="m8" data-a="pairissue" style="width:100%"'+(cn?'':' disabled')+'>הנפק קוד חד-פעמי</button>'+(cn?'':'<div class="mut m8">קודם מחברים את הבוט: עוד ← חיבור לטלגרם.</div>'))+'</div>'+
+ '<div class="card"><b>② במכשיר השני: הזנת הקוד</b><label class="f m8">הקוד<input id="pjc" placeholder="XXXXX-XXXXX" autocapitalize="characters"></label><button class="m8" data-a="pairjoin" style="width:100%">חבר מכשיר</button></div>'+
+ (pairMsg?'<div class="card '+pairCls+'">'+esc(pairMsg)+'</div>':'')+
+ '<details class="card"><summary class="mut">איך זה עובד ומה בטיחותי</summary><div class="mut m8">הקוד מצפין את פרטי החיבור, והם מועברים כקובץ מוצפן דרך שירות ההודעות הציבורי ntfy.sh, שלא רואה את התוכן. רק מי שיש לו את הקוד יכול לפענח. אחרי חיבור, או אחרי ביטול, הקוד מסומן כמבוטל והמכשיר השני לא יקבל אותו שוב. הקוד פג אחרי 10 דקות. חשוב: אל תשתפו אותו עם אחרים. לא צריך קבוצת טלגרם, ובן/בת הזוג לא צריכים טלגרם. המכשירים מסתנכרנים דרך אותו בוט.</div></details>'}
 var views={
 home:function(){var cm=today().slice(0,7),I=sum(mTx(cm,'in')),E=sum(mTx(cm,'out')),pm=addMo(cm,-1),pn=sum(mTx(pm,'in'))-sum(mTx(pm,'out')),net=I-E,dl=pn?Math.round((net-pn)/Math.abs(pn)*100):null,al=attnList(),rec=S.tx.slice().sort(function(a,b){return a.date<b.date?1:-1}).slice(0,5);
  return '<div class="card sum"><div class="mut">נטו ב'+mname(cm)+'</div><div class="big '+(net>=0?'ok':'bad')+'">'+fmt(net)+'</div><div class="mut">'+(dl==null?'אין נתוני חודש קודם להשוואה':(dl>=0?'▲ ':'▼ ')+Math.abs(dl)+'% לעומת החודש הקודם')+'</div><div class="grid2"><div><div class="mut">הכנסות</div><b class="ok">'+fmt(I)+'</b></div><div><div class="mut">הוצאות</div><b class="bad">'+fmt(E)+'</b></div></div></div>'+
@@ -503,7 +533,7 @@ maaser:function(){var p=sum(S.paid);
 var NAV=[['home','home','בית'],['sales','sales','מכירות'],['plus'],['meds','meds','מרשמים'],['fin','fin','כספים']];
 function updTot(){var e=$('#stot');if(e)e.textContent='סה״כ: '+fmt(num('sq')*num('sp'))}
 function snack(msg,pre){undoSnap=pre||null;var e=$('#snack');e.innerHTML='<span>'+esc(msg)+'</span>'+(pre?'<button data-a="undo">בטל</button>':'');e.className='show';clearTimeout(snT);snT=setTimeout(function(){e.className=''},5000)}
-function render(){if(tab!==lastTab){tabHist.push(lastTab);if(tabHist.length>15)tabHist.shift();lastTab=tab}applyCats();applyRec();var el=$('#app');el.innerHTML=views[tab]();applyTheme();if(fresh){el.classList.remove('pg');void el.offsetWidth;el.classList.add('pg');fresh=false;window.scrollTo(0,scr[tab]||0)}
+function render(){if(tab!==lastTab){tabHist.push(lastTab);if(tabHist.length>15)tabHist.shift();lastTab=tab}applyCats();applyRec();var el=$('#app');el.innerHTML=foldView(tab,views[tab]());applyTheme();if(fresh){el.classList.remove('pg');void el.offsetWidth;el.classList.add('pg');fresh=false;window.scrollTo(0,scr[tab]||0)}
  updTot();syncRem();$('#hd').innerHTML=hdHtml();
  $('#nav').innerHTML=NAV.map(function(t){return t[0]==='plus'?'<button class="fab" data-a="sheet" aria-label="הוספה">'+ic('plus',26)+'</button>':'<button class="'+(t[0]===tab?'on':'')+'" data-tab="'+t[0]+'">'+ic(t[1])+'<small>'+t[2]+'</small></button>'}).join('');
  $('#ov').innerHTML=ovHtml();if(search&&$('#q'))$('#q').focus();else if((sheet==='exp'||sheet==='inc')&&$('#xa'))$('#xa').focus()}
@@ -577,6 +607,7 @@ syncjoin:function(){try{var c=atob(val('sjc')).split('|');if(!c[0]||!c[1])throw 
 pairissue:function(){pairIssue()},
 paircancel:function(){pairCancel();pairMsg='הקוד בוטל';pairCls='mut'},
 pairjoin:function(){pairJoin()},
+fold:function(i){S.ui=S.ui||{};S.ui.fold=S.ui.fold||{};S.ui.fold[tab]=S.ui.fold[tab]===i?'':i},
 tdet:function(){testTxt=val('tt');testRes=testTxt?parseN(testTxt):null},
 tex:function(){testTxt=SAMPLES[tI++%SAMPLES.length];testRes=null},
 tsave:function(){S.tx.push({id:uid(),type:'out',amt:num('ta'),desc:val('td'),cat:val('tc'),date:today()});testRes=null;testTxt=''},
