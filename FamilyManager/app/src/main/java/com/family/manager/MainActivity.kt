@@ -24,6 +24,7 @@ class MainActivity : Activity() {
         w.settings.domStorageEnabled = true
         w.settings.allowUniversalAccessFromFileURLs = true
         w.settings.allowFileAccess = true
+        android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(w, true)
         w.addJavascriptInterface(object {
             @JavascriptInterface fun setReminders(s: String) {
                 getSharedPreferences("fm", 0).edit().putString("rem", s).apply(); Reminder.schedule(this@MainActivity)
@@ -67,6 +68,7 @@ class MainActivity : Activity() {
             @JavascriptInterface fun pickUpdate() {
                 runOnUiThread { startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE), 77) }
             }
+            @JavascriptInterface fun openPanel(u: String, t: String) { runOnUiThread { this@MainActivity.showPanel(u, t) } }
         }, "Android")
         w.webViewClient = object : WebViewClient() {
             override fun onPageFinished(v: WebView, u: String) { loaded = true; push() }
@@ -99,8 +101,48 @@ class MainActivity : Activity() {
         }
     }
 
+    private var panel: android.widget.LinearLayout? = null
+    private var panelWeb: WebView? = null
+    private var panelUrl = ""
+
+    private fun showPanel(url: String, title: String) {
+        if (panel == null) {
+            val bar = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                setPadding(24, 16, 24, 16); setBackgroundColor(0xFF1E3A8A.toInt()); gravity = android.view.Gravity.CENTER_VERTICAL
+            }
+            val close = android.widget.Button(this).apply { text = "✕ סגירה"; setOnClickListener { panel?.visibility = android.view.View.GONE } }
+            val tv = android.widget.TextView(this).apply {
+                text = title; setTextColor(0xFFFFFFFF.toInt()); textSize = 17f; setPadding(24, 0, 24, 0)
+                layoutParams = android.widget.LinearLayout.LayoutParams(0, -2, 1f)
+            }
+            val reload = android.widget.Button(this).apply { text = "↻"; setOnClickListener { panelWeb?.reload() } }
+            bar.addView(close); bar.addView(tv); bar.addView(reload)
+            val pw = WebView(this)
+            pw.settings.javaScriptEnabled = true
+            pw.settings.domStorageEnabled = true
+            pw.webViewClient = WebViewClient()
+            android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(pw, true)
+            panelWeb = pw
+            val box = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.VERTICAL; setBackgroundColor(0xFFFFFFFF.toInt()); isClickable = true
+            }
+            box.addView(bar); box.addView(pw, android.widget.LinearLayout.LayoutParams(-1, -1))
+            addContentView(box, android.view.ViewGroup.LayoutParams(-1, -1))
+            panel = box
+        }
+        if (panelUrl != url) { panelUrl = url; panelWeb?.loadUrl(url) }
+        panel?.visibility = android.view.View.VISIBLE
+    }
+
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
+        val pp = panel
+        if (pp != null && pp.visibility == android.view.View.VISIBLE) {
+            val pw = panelWeb
+            if (pw != null && pw.canGoBack()) pw.goBack() else pp.visibility = android.view.View.GONE
+            return
+        }
         w.evaluateJavascript("(window.goBack&&goBack())?'1':'0'") { r -> if (r != "\"1\"") finish() }
     }
 

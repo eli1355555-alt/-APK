@@ -139,13 +139,14 @@ header b{font-weight:700;letter-spacing:-.2px}
 .dh{touch-action:none;cursor:grab;padding:8px 10px;color:var(--mut);font-size:20px;line-height:1;user-select:none;-webkit-user-select:none}
 .shcat{margin-top:4px}.shrow{background:var(--card)}
 .ckw{padding:8px 10px;margin:-8px -4px;cursor:pointer;flex:none}.nm{flex:1;padding:8px 0;cursor:pointer;min-width:0;word-break:break-word}.chv{padding:8px 12px;color:var(--mut);cursor:pointer;font-size:16px}
+#flash{position:fixed;left:50%;bottom:150px;transform:translateX(-50%) scale(.9);background:var(--tx);color:var(--bg);padding:10px 20px;border-radius:999px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:40;box-shadow:0 6px 20px rgba(0,0,0,.25)}#flash.show{opacity:1;transform:translateX(-50%) scale(1)}
 </style>
 </head>
 <body>
 <header id="hd"></header>
 <main id="app"></main>
 <nav id="nav"></nav>
-<div id="ov"></div><div id="snack"></div>
+<div id="ov"></div><div id="snack"></div><div id="flash"></div>
 <script>
 var K='famapp1',tab='home',S=load();
 function load(){var d={meds:[],sales:[],tx:[],paid:[],pct:10,tpl:[],last:{},rec:[],bud:{},shop:[],sh:{},shc:[],shm:{},tsk:[]};try{var r=localStorage.getItem(K);if(!r&&window.Android&&Android.loadData)r=Android.loadData()||null;if(r){var o=JSON.parse(r);for(var k in d)if(o[k]==null)o[k]=d[k];o.meds.forEach(function(m){if(!m.rx)m.rx=(m.first||m.exp)?[{id:Math.random().toString(36).slice(2,9),from:m.first||'',to:m.exp||''}]:[]});return o}}catch(e){}return d}
@@ -283,10 +284,10 @@ function permCard(){var W=window.Android,on=W&&W.notifOn?W.notifOn():null;return
 var pendR=false;
 function snapForm(){var o={};Array.prototype.forEach.call(document.querySelectorAll('#app input,#app select,#app textarea,#ov input,#ov select,#ov textarea'),function(e){if(e.id)o[e.id]=e.type==='checkbox'?e.checked:e.value});return o}
 function restoreForm(o){for(var k in o){var e=$('#'+k);if(e){if(e.type==='checkbox')e.checked=o[k];else e.value=o[k]}}}
-function bgRender(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){pendR=true;return}var st=snapForm();render();restoreForm(st)}
+function bgRender(){if(tab==='site'){pendR=true;return}var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){pendR=true;return}var st=snapForm();render();restoreForm(st)}
 document.addEventListener('focusout',function(){if(pendR)setTimeout(function(){var a=document.activeElement;if(!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))){pendR=false;bgRender()}},400)});
 document.addEventListener('focusin',function(e){var t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))setTimeout(function(){try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},350)});
-var WEBV=22,updMsg='',updReady=false,updApk='';
+var WEBV=23,updMsg='',updReady=false,updApk='';
 window.onUpdate=function(r){updMsg=r.status==='ready'?'✔ הורד עדכון לגרסה '+r.version:r.status==='latest'?'✔ הגרסה מעודכנת ('+r.version+')':'שגיאה: '+(r.msg||'');updReady=r.status==='ready';updApk=r.apk||'';bgRender()};
 function updCard(){var W=window.Android,ok=W&&W.setUpdateUrl;return '<div class="card"><div class="row sp"><b>⬆️ עדכונים</b><span class="chip">גרסה '+WEBV+'</span></div>'+(ok?'<label class="f m8">כתובת עדכונים (תיקיית GitHub)<input id="uu" value="'+esc(W.getUpdateUrl())+'" placeholder="https://raw.githubusercontent.com/USER/REPO/main/"></label><div class="row m8"><button class="g" data-a="updsave">שמירה</button><button data-a="updcheck">בדוק עדכון</button></div>'+(W.pickUpdate?'<button class="g m8" data-a="updfile" style="width:100%">📂 העלאת קובץ עדכון מהטלפון</button>':'')+(updReady?'<button class="m8" data-a="updapply" style="width:100%">עדכון מוכן, החל עכשיו</button>':'')+(updApk?'<button class="g m8" data-a="updapk" style="width:100%">יש גרסת אפליקציה חדשה, הורד והתקן</button>':''):'<div class="mut m8">זמין באפליקציה המותקנת.</div>')+(updMsg?'<div class="m8 '+(updMsg.indexOf('שגיאה')===0?'bad':'ok')+'">'+esc(updMsg)+'</div>':'')+'<div class="mut m8">העדכונים מוחלים בלי למחוק נתונים. הכתובת היא תיקיית ריפו ציבורי שמכיל את index.html ו-version.json.</div></div>'}
 function backupJson(){return JSON.stringify(Object.assign({},S,{_meta:{v:WEBV,at:new Date().toISOString(),tx:S.tx.length,sales:S.sales.length,meds:S.meds.length,maaserPaid:S.paid.length,maaserTotal:sum(S.paid),dev:TG.dev}}))}
@@ -490,7 +491,7 @@ function shopView(){var all=S.shop||[],todo=all.filter(function(x){return!x.d}),
  var sug=Object.keys(H).filter(function(n){return!cur[n]}).sort(function(a,b){return H[b]-H[a]}).slice(0,8);
  var row=function(x){return '<div class="row sp item" data-sw data-swl="shdel" data-i="'+x.id+'"><div class="row" style="flex-wrap:nowrap;gap:12px;flex:1;cursor:pointer" data-a="shtog" data-i="'+x.id+'"><span class="ck'+(x.d?' on':'')+'">'+(x.d?'✓':'')+'</span><span style="'+(x.d?'text-decoration:line-through;opacity:.5':'')+'">'+esc(x.n)+(x.q?' <span class="mut">×'+esc(x.q)+'</span>':'')+'</span></div><button class="d" data-a="shdel" data-i="'+x.id+'">✕</button></div>'};
  return '<h2>🛒 רשימת קניות</h2><div class="row" style="margin-bottom:10px"><input id="shn" placeholder="מוצר להוספה, למשל: חלב 2"><button data-a="shgo">הוסף</button></div>'+
- (sug.length?'<div class="row" style="margin-bottom:10px">'+sug.map(function(n){return '<button class="chip" data-a="shadd" data-i="'+esc(n)+'">+ '+esc(n)+'</button>'}).join('')+'</div>':'')+
+ 
  (all.length?'<div class="card"><div class="row sp"><b>'+done.length+' מתוך '+all.length+' נקנו</b>'+(TG.token&&TG.chat?'<button class="g sm" data-a="shsend">שלח לטלגרם</button>':'')+'</div><div class="prog m8"><i style="width:'+Math.round(done.length/all.length*100)+'%"></i></div>'+(todo.length?todo.map(row).join(''):'<div class="mut m8">הכול נקנה ✓</div>')+(done.length?'<div class="sec">נקנו</div>'+done.map(row).join('')+'<button class="g m8" data-a="shclr" style="width:100%">נקה את מה שנקנה</button>':'')+'</div>':'<div class="empty">הרשימה ריקה. הוסף מוצרים למעלה, ובקניה סמן וי על מה שנלקח.</div>')}
 function byO(a,b){return(a.o||0)-(b.o||0)}
 function maxO(L){return L.reduce(function(m,x){return Math.max(m,x.o||0)},0)}
@@ -519,7 +520,7 @@ function shopView(){shopNorm();var all=S.shop,cats=S.shc.slice().sort(byO),known
  var opts='<option value="">ללא קטגוריה</option>'+cats.map(function(c){return '<option value="'+esc(c.n)+'"'+(c.n===last?' selected':'')+'>'+esc(c.n)+'</option>'}).join('');
  return '<h2>🛒 רשימת קניות</h2><div class="card"><div class="row"><input id="shn" placeholder="מוצר, למשל: חלב 2"><button data-a="shgo">הוסף</button></div><div class="row m8"><label class="f">קטגוריה<select id="shcs">'+opts+'</select></label><label class="f">או קטגוריה חדשה<input id="shnc"></label></div></div>'+
  '<div class="row" style="margin-bottom:10px"><button class="chip'+(flat?'':' on')+'" data-a="shview" data-i="g">לפי קטגוריות</button><button class="chip'+(flat?' on':'')+'" data-a="shview" data-i="f">רשימה אחת</button></div>'+
- (sug.length?'<div class="row" style="margin-bottom:10px">'+sug.map(function(n){return '<button class="chip" data-a="shadd" data-i="'+esc(n)+'">+ '+esc(n)+'</button>'}).join('')+'</div>':'')+
+ 
  (all.length?'<div class="card"><div class="row sp"><b>'+done.length+' מתוך '+all.length+' נקנו</b>'+(TG.token&&TG.chat?'<button class="g sm" data-a="shsend">שלח לטלגרם</button>':'')+'</div><div class="prog m8"><i style="width:'+Math.round(done.length/all.length*100)+'%"></i></div>'+body+(done.length?'<button class="g m8" data-a="shclr" style="width:100%">נקה את מה שנקנה</button>':'')+'<div class="mut m8">גוררים את ⠿ כדי לשנות סדר (גם בין קטגוריות וגם בתוך קטגוריה).</div></div>':'<div class="empty">הרשימה ריקה. הוסף מוצרים למעלה, ובקניה סמן וי על מה שנלקח.</div>')+
  (cats.length?'<div class="card"><b>🏷️ ניהול קטגוריות</b>'+cats.map(function(c){return '<div class="row sp item"><span>'+esc(c.n)+'</span><button class="d" data-a="shcdel" data-i="'+c.id+'">✕</button></div>'}).join('')+'</div>':'')}
 var dg=null;
@@ -557,7 +558,7 @@ function shopView(){shopNorm();var all=S.shop,cats=S.shc.slice().sort(byO),known
  var opts='<option value="">ללא קטגוריה</option>'+cats.map(function(c){return '<option value="'+esc(c.n)+'"'+(c.n===last?' selected':'')+'>'+esc(c.n)+'</option>'}).join('');
  return '<h2>🛒 רשימת קניות</h2><div class="card"><div class="row"><input id="shn" placeholder="מוצר, למשל: חלב 2"><button data-a="shgo">הוסף</button></div><div class="row m8"><label class="f">קטגוריה<select id="shcs">'+opts+'</select></label><label class="f">או קטגוריה חדשה<input id="shnc"></label></div></div>'+
  '<div class="row" style="margin-bottom:10px"><button class="chip'+(flat?'':' on')+'" data-a="shview" data-i="g">לפי קטגוריות</button><button class="chip'+(flat?' on':'')+'" data-a="shview" data-i="f">רשימה אחת</button></div>'+
- (sug.length?'<div class="row" style="margin-bottom:10px">'+sug.map(function(n){return '<button class="chip" data-a="shadd" data-i="'+esc(n)+'">+ '+esc(n)+'</button>'}).join('')+'</div>':'')+
+ 
  (all.length?'<div class="card"><div class="row sp"><b>'+done.length+' מתוך '+all.length+' נקנו</b>'+(TG.token&&TG.chat?'<button class="g sm" data-a="shsend">שלח לטלגרם</button>':'')+'</div><div class="prog m8"><i style="width:'+Math.round(done.length/all.length*100)+'%"></i></div>'+body+(done.length?'<button class="g m8" data-a="shclr" style="width:100%">נקה את מה שנקנה</button>':'')+'<div class="mut m8" style="font-size:12px">⠿ גרירה לסדר · לחיצה על שם לעריכה · החלקה שמאלה למחיקה</div></div>':'<div class="empty">הרשימה ריקה. הוסף מוצרים למעלה, ובקניה סמן וי על מה שנלקח.</div>')}
 function taskView(){tkNorm();var all=S.tsk,todo=all.filter(function(x){return!x.d}).sort(byO),done=all.filter(function(x){return x.d}).sort(byO);
  return '<h2>✅ משימות</h2><div class="card"><div class="row"><input id="tkn" placeholder="משימה חדשה"><button data-a="tkgo">הוסף</button></div><div class="row m8"><label class="f">תאריך (לא חובה)<input id="tkd" type="date"></label><label class="f">של מי<select id="tkw">'+whoOpts('',1)+'</select></label></div></div>'+
@@ -571,6 +572,11 @@ function editHtml(){var k=edit.k;if(k!=='shop'&&k!=='shcat'&&k!=='task')return e
  else if(k==='shcat')h+='<b>עריכת קטגוריה</b><label class="f m8">שם הקטגוריה<input id="ecn" value="'+esc(o.n)+'"></label><div class="row m8"><button data-a="esave">שמירה</button><button class="g" data-a="closeov">ביטול</button><button class="d" data-a="shcdel" data-i="'+o.id+'">מחיקת קטגוריה</button></div><div class="mut m8">מחיקת קטגוריה לא מוחקת את המוצרים, הם עוברים ל"ללא קטגוריה".</div>';
  else h+='<b>עריכת משימה</b><label class="f m8">משימה<input id="etk" value="'+esc(o.t)+'"></label><div class="row m8"><label class="f">תאריך<input id="etd" type="date" value="'+(o.due||'')+'"></label><label class="f">של מי<select id="etw">'+whoOpts(o.w||'',1)+'</select></label></div><div class="row m8"><button data-a="esave">שמירה</button><button class="g" data-a="closeov">ביטול</button><button class="d" data-a="tkdel" data-i="'+o.id+'">מחיקה</button></div>';
  return h+'</div>'}
+var fT=0,ADDS={shgo:'נוסף',tkgo:'נוסף',xsave:'נוסף',tpl:'נוסף',smart:'נוסף',addtx:'נוסף',addsale:'נוסף',addmed:'נוסף',addrx:'נוסף',recadd:'נוסף',catadd:'נוסף',paym:'נוסף',esave:'עודכן',budset:'עודכן',aikey:'עודכן',setov:'עודכן',refill:'עודכן',reduce:'עודכן',setpct:'עודכן',updsave:'עודכן',setnote:'עודכן',savenote:'עודכן',pick:'עודכן',tgsave:'עודכן'};
+function flash(m){var e=$('#flash');if(!e)return;e.textContent='✓ '+m;e.className='show';clearTimeout(fT);fT=setTimeout(function(){e.className=''},750)}
+var SITE_DEF='https://pixl-perfect-capture-22.lovable.app/dashboard',siteKey=0;
+function siteUrl(){try{return localStorage.getItem('fmsite')||SITE_DEF}catch(e){return SITE_DEF}}
+function siteView(){var u=siteUrl(),W=window.Android;return '<h2>📋 נוכחות</h2><div class="row" style="margin-bottom:8px"><button class="g sm" data-a="siterel">↻ רענון</button>'+(W&&W.openPanel?'<button class="g sm" data-a="sitefull">⛶ מסך מלא</button>':'')+(W&&W.openUrl?'<button class="g sm" data-a="siteext">פתח בדפדפן</button>':'')+'</div><iframe id="siteframe" src="'+esc(u)+(siteKey?'#r'+siteKey:'')+'" style="width:100%;height:calc(100vh - 230px);min-height:420px;border:1px solid var(--bd);border-radius:16px;background:#fff" allow="clipboard-write; clipboard-read"></iframe><div class="mut m8" style="font-size:12px">האתר מוצג בתוך האפליקציה. אם הוא לא נטען כאן, לחץ "מסך מלא".</div>'}
 var views={
 home:function(){var cm=today().slice(0,7),I=sum(mTx(cm,'in')),E=sum(mTx(cm,'out')),pm=addMo(cm,-1),pn=sum(mTx(pm,'in'))-sum(mTx(pm,'out')),net=I-E,dl=pn?Math.round((net-pn)/Math.abs(pn)*100):null,al=attnList(),rec=S.tx.slice().sort(function(a,b){return a.date<b.date?1:-1}).slice(0,5);
  return '<div class="card sum"><div class="mut">נטו ב'+mname(cm)+'</div><div class="big '+(net>=0?'ok':'bad')+'">'+fmt(net)+'</div><div class="mut">'+(dl==null?'אין נתוני חודש קודם להשוואה':(dl>=0?'▲ ':'▼ ')+Math.abs(dl)+'% לעומת החודש הקודם')+'</div><div class="grid2"><div><div class="mut">הכנסות</div><b class="ok">'+fmt(I)+'</b></div><div><div class="mut">הוצאות</div><b class="bad">'+fmt(E)+'</b></div></div></div>'+
@@ -586,9 +592,10 @@ cal:function(){var y=+calM.slice(0,4),mo=+calM.slice(5)-1,f=new Date(y,mo,1).get
  var ls=[];S.meds.forEach(function(m){plan(m).forEach(function(x){if(x.d===calD)ls.push('💊 הוצאת מרשם: '+m.name+(isDone(m,calD)?' ✓':''))})});
  S.tx.forEach(function(t){if(t.date===calD)ls.push((t.type==='in'?'＋ ':'－ ')+(t.desc||t.cat)+' · '+fmt(t.amt))});S.sales.forEach(function(x){if(x.date===calD)ls.push('📦 מכירה: '+x.item+' ×'+x.qty+(x.paid?'':' (ממתין לתשלום)'))});
  return '<h2>לוח שנה</h2><div class="card"><div class="row sp"><button class="g sm" data-a="calm" data-i="-1">›</button><b>'+mname(calM)+'</b><button class="g sm" data-a="calm" data-i="1">‹</button></div><div class="cg">'+c+'</div><div class="mut m8">🟠 הוצאת מרשם · 🟢 הכנסה · 🔴 הוצאה · 🔵 מכירה</div></div><div class="card"><b>'+fd(calD)+'</b>'+(ls.length?ls.map(function(x){return '<div class="item">'+esc(x)+'</div>'}).join(''):'<div class="mut m8">אין אירועים ביום זה</div>')+'</div>'},
-more:function(){return '<h2>עוד</h2><div class="card">'+[['pair','חיבור בן/בת זוג'],['cal','לוח שנה'],['maaser','מעשרות']].map(function(x){return '<div class="row sp item" data-a="goto" data-t="'+x[0]+'"><span>'+x[1]+'</span><span class="mut">›</span></div>'}).join('')+'</div>'+aiSet()+yearCard()+catCard()+budCard()+recCard()+updCard()+permCard()+themeCard()+syncCard()+tgCard()+backupCard()+testCard()+wipeCard()},
+more:function(){return '<h2>עוד</h2><div class="card">'+[['site','📋 נוכחות (מערכת הדיווח)'],['pair','חיבור בן/בת זוג'],['cal','לוח שנה'],['maaser','מעשרות']].map(function(x){return '<div class="row sp item" data-a="goto" data-t="'+x[0]+'"><span>'+x[1]+'</span><span class="mut">›</span></div>'}).join('')+'</div>'+aiSet()+yearCard()+catCard()+budCard()+recCard()+updCard()+permCard()+themeCard()+syncCard()+tgCard()+backupCard()+testCard()+wipeCard()},
 pair:function(){return pairView()},
 shop:function(){return shopView()},
+site:function(){return siteView()},
 tasks:function(){return taskView()},
 meds:function(){var h='<h2>מרשמים ומלאי</h2>';
  if(showNew)h+='<div class="card"><b>מוצר חדש</b><label class="f m8">שם המוצר<input id="mn"></label><div class="row m8"><label class="f">מחיר מכירה לקופסה (₪)<input id="mpr" type="number"></label><label class="f">קופסאות בכל הוצאה<input id="mq" type="number"></label></div><div class="row m8"><label class="f">מלאי התחלתי (קופסאות)<input id="ms" type="number" value="0"></label><label class="f">הקדמה בכל חודש (ימים)<input id="mk" type="number" value="2"></label></div><div class="row m8"><button data-a="addmed">שמירה</button><button class="g" data-a="newmed">ביטול</button></div><div class="mut m8">אחרי השמירה פותחים את המוצר ומוסיפים לו את המרשמים.</div></div>';
@@ -721,6 +728,9 @@ esave:function(){var k=edit.k,id=edit.id,f=function(arr){return(arr||[]).filter(
  else if(k==='shcat'){var c=f(S.shc),nn=val('ecn');if(!nn){snack('הזן שם');return false}if(S.shc.some(function(q){return q.id!==id&&q.n===nn})){snack('קטגוריה בשם הזה כבר קיימת');return false}S.shop.forEach(function(q){if(q.c===c.n)q.c=nn});Object.keys(S.shm||{}).forEach(function(m){if(S.shm[m]===c.n)S.shm[m]=nn});if(S.ui&&S.ui.shlast===c.n)S.ui.shlast=nn;c.n=nn;edit=null}
  else if(k==='task'){var t=f(S.tsk),tx=val('etk');if(!tx){snack('הזן משימה');return false}t.t=tx;t.due=val('etd');t.w=val('etw');edit=null}
  else return A.esaveA()},
+siterel:function(){siteKey++},
+sitefull:function(){try{Android.openPanel(siteUrl(),'נוכחות')}catch(e){}},
+siteext:function(){try{Android.openUrl(siteUrl())}catch(e){}},
 tdet:function(){testTxt=val('tt');testRes=testTxt?parseN(testTxt):null},
 tex:function(){testTxt=SAMPLES[tI++%SAMPLES.length];testRes=null},
 tsave:function(){S.tx.push({id:uid(),type:'out',amt:num('ta'),desc:val('td'),cat:val('tc'),date:today()});testRes=null;testTxt=''},
@@ -745,7 +755,7 @@ delpaid:function(i){S.paid=S.paid.filter(function(x){return x.id!==i});S.tx=S.tx
 setpct:function(){var p=num('pc');if(p>0&&p<=100)S.pct=p}
 };
 var DEL={tkdel:1,tkclr:1,shcdel:1,shdel:1,shclr:1,catdel:1,wipe:1,buddel:1,deltx:1,delsale:1,delmed:1,delpaid:1,delrx:1,recdel:1},TOAST={addmed:'המוצר נוסף',addrx:'המרשם נוסף',addsale:'המכירה נרשמה',addtx:'נוסף',paym:'התשלום נרשם',xsave:'נשמר',tpl:'נוסף מתבנית',refill:'המלאי עודכן',reduce:'המלאי עודכן',setpct:'האחוז עודכן',pick:'עודכן',shadd:'נוסף לרשימה',aikey:'המפתח נשמר',smart:'נוסף',catadd:'הקטגוריה נוספה',budset:'התקציב נשמר',recadd:'נוספה הוצאה קבועה',setnote:'ההערה נשמרה',setov:'התאריך עודכן',clrov:'התאריכים אופסו'};
-function run(a,i,t){try{if(navigator.vibrate&&!(S.ui&&S.ui.novib))navigator.vibrate(8)}catch(e){}if(a!=='delmed')confirmDel=null;if(a!=='wipe')wipeArm=false;var pre=JSON.stringify(S),r=A[a](i,t);save();render();if(r===false)return;if((DEL[a]||a==='esave')&&pre!==JSON.stringify(S))snack(a==='esave'?'עודכן':'נמחק',pre);else if(TOAST[a])snack(TOAST[a])}
+function run(a,i,t){try{if(navigator.vibrate&&!(S.ui&&S.ui.novib))navigator.vibrate(8)}catch(e){}if(a!=='delmed')confirmDel=null;if(a!=='wipe')wipeArm=false;var pre=JSON.stringify(S),r=A[a](i,t);save();render();if(r===false)return;if(ADDS[a])flash(ADDS[a]);if(DEL[a]&&pre!==JSON.stringify(S))snack('נמחק',pre);else if(a==='esave'&&pre!==JSON.stringify(S))undoSnap=pre;else if(TOAST[a]&&!ADDS[a])snack(TOAST[a])}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-tab],[data-a]');if(!b)return;
  if(b.dataset.tab){scr[tab]=window.scrollY||0;tab=b.dataset.tab;sheet=null;search=false;edit=null;fresh=true;render();return}
  run(b.dataset.a,b.dataset.i,b.dataset.t)});
