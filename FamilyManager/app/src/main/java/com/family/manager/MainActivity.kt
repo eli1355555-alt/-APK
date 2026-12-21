@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.speech.RecognizerIntent
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -68,12 +69,14 @@ class MainActivity : Activity() {
             @JavascriptInterface fun pickUpdate() {
                 runOnUiThread { startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE), 77) }
             }
+            @JavascriptInterface fun startVoice() { runOnUiThread { this@MainActivity.startVoice() } }
             @JavascriptInterface fun openPanel(u: String, t: String) { runOnUiThread { this@MainActivity.showPanel(u, t) } }
         }, "Android")
         w.webViewClient = object : WebViewClient() {
-            override fun onPageFinished(v: WebView, u: String) { loaded = true; push() }
+            override fun onPageFinished(v: WebView, u: String) { loaded = true; push(); deliverVoice(); if (wantVoice) { wantVoice = false; startVoice() } }
         }
         if (b == null || w.restoreState(b) == null) loadApp()
+        if (intent?.action == "com.family.manager.VOICE") wantVoice = true
         val perms = if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.POST_NOTIFICATIONS, Manifest.permission.RECEIVE_SMS)
                     else arrayOf(Manifest.permission.RECEIVE_SMS)
         requestPermissions(perms, 1)
@@ -92,6 +95,7 @@ class MainActivity : Activity() {
     override fun onActivityResult(req: Int, res: Int, data: Intent?) {
         super.onActivityResult(req, res, data)
         val uri = data?.data
+        if (req == 88) { if (res == RESULT_OK) { pendingVoice = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull(); deliverVoice() }; return }
         if (req == 77 && res == RESULT_OK && uri != null) {
             Thread {
                 val r = try { Updater.applyLocal(this, contentResolver.openInputStream(uri)!!.use { it.readBytes() }) }
@@ -99,6 +103,26 @@ class MainActivity : Activity() {
                 runOnUiThread { w.evaluateJavascript("if(window.onUpdate)onUpdate(" + r.toString() + ")", null) }
             }.start()
         }
+    }
+
+    private var pendingVoice: String? = null
+    private var wantVoice = false
+
+    private fun startVoice() {
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "he-IL")
+            .putExtra(RecognizerIntent.EXTRA_PROMPT, "אמור למשל: שילמתי 50 על סופר")
+        try { startActivityForResult(i, 88) } catch (e: Exception) {
+            w.evaluateJavascript("if(window.voiceFail)voiceFail('אין זיהוי קולי במכשיר')", null)
+        }
+    }
+
+    private fun deliverVoice() {
+        val tx = pendingVoice ?: return
+        if (!loaded) return
+        pendingVoice = null
+        w.evaluateJavascript("if(window.voiceResult)voiceResult(" + org.json.JSONObject.quote(tx) + ")", null)
     }
 
     private var panel: android.widget.LinearLayout? = null
@@ -133,6 +157,12 @@ class MainActivity : Activity() {
         }
         if (panelUrl != url) { panelUrl = url; panelWeb?.loadUrl(url) }
         panel?.visibility = android.view.View.VISIBLE
+    }
+
+    override fun onNewIntent(i: Intent) {
+        super.onNewIntent(i)
+        setIntent(i)
+        if (i.action == "com.family.manager.VOICE") { if (loaded) startVoice() else wantVoice = true }
     }
 
     @Suppress("DEPRECATION")

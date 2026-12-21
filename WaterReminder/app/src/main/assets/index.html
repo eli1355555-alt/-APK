@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>תזכורת שתיית מים</title>
+<meta name="claude:search" content="אפליקציית תזכורת לשתיית מים. מזכירה לשתות 250 מ״ל בכל שעה, מציגה התראה בראש המסך עד ללחיצה על ״שתיתי״, ומתריעה שוב כל רבע שעה. דומה לטיימר ולמעקב שתייה יומי.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f9fc;--card:#fff;--text:#0b2a3a;--muted:#5b7684;--accent:#0a84c6;--alert:#d9480f;--alert-text:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1820;--card:#13262f;--text:#e8f3f8;--muted:#8fa9b6;--accent:#4db3ea;--alert:#ff8c4a;--alert-text:#1a0d03}}
+:root[data-theme="dark"]{--bg:#0b1820;--card:#13262f;--text:#e8f3f8;--muted:#8fa9b6;--accent:#4db3ea;--alert:#ff8c4a;--alert-text:#1a0d03}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+body{min-height:100%;padding:16px}
+#alert{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:none;background:var(--alert);color:var(--alert-text);border-radius:16px;padding:16px;margin-bottom:16px;text-align:center}
+#alert.on{display:block;animation:pulse 1s ease-in-out 3}
+#alert h2{margin:0 0 4px;font-size:22px}
+#alert p{margin:0 0 12px}
+@keyframes pulse{50%{transform:scale(1.03)}}
+button{font:inherit;border:0;border-radius:14px;padding:14px 20px;font-size:18px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;width:100%}
+#alert button{background:var(--alert-text);color:var(--alert)}
+.card{background:var(--card);border-radius:20px;padding:20px;text-align:center;margin-bottom:16px}
+.big{font-size:44px;font-weight:800;margin:4px 0}
+.muted{color:var(--muted);font-size:15px}
+.link{background:none;color:var(--muted);font-size:14px;font-weight:400;padding:8px;width:auto}
+.set label{display:flex;justify-content:space-between;align-items:center;margin:10px 0;font-size:16px;text-align:right}.set select,.set input[type=time]{font:inherit;padding:8px;border-radius:10px;border:1px solid var(--muted);background:var(--bg);color:var(--text)}
+</style>
+</head>
+<body>
+<div id="alert" role="alert">
+  <h2>💧 הגיע הזמן לשתות!</h2>
+  <p id="alertMsg">250 מ״ל מים</p>
+  <button id="drinkBtn2">שתיתי</button>
+</div>
+<div class="card">
+  <div class="muted">השתייה הבאה בעוד</div>
+  <div class="big" id="countdown">--:--</div>
+  <div class="muted">250 מ״ל בכל שעה · תזכורת חוזרת כל 15 דקות</div>
+</div>
+<div class="card">
+  <div class="muted">שתית היום</div>
+  <div class="big" id="total">0 מ״ל</div>
+  <button id="drinkBtn">שתיתי 250 מ״ל</button>
+</div>
+<div class="card set"><label>מרווח בין שתיות<select id="iv"><option value="30">30 דק׳</option><option value="45">45 דק׳</option><option value="60">שעה</option><option value="90">שעה וחצי</option><option value="120">שעתיים</option></select></label><label>תזכורת חוזרת כל<select id="ng"><option value="5">5 דק׳</option><option value="10">10 דק׳</option><option value="15">15 דק׳</option></select></label><label>שעות שקט<input type="checkbox" id="qon"></label><label>מ־<input type="time" id="qs"></label><label>עד<input type="time" id="qe"></label></div>
+<div style="text-align:center"><button class="link" id="reset">איפוס היום</button></div>
+<p class="muted" id="hint" style="text-align:center">כדי לקבל התראות, השאר את הדף פתוח ואת המסך דלוק.</p>
+<script>
+var KEY="water-v1",HOUR=3600000,NAG=900000,ML=250;
+var st={nextDue:Date.now()+HOUR,total:0,day:new Date().toDateString(),nagK:-1};
+try{var raw=localStorage.getItem(KEY);if(raw){var s=JSON.parse(raw);if(s&&s.nextDue)st=s}}catch(e){}
+function save(){st.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}try{if(window.Android)Android.sync(JSON.stringify(st))}catch(e){}}
+function beep(k){try{var c=new (window.AudioContext||window.webkitAudioContext)(),n=Math.min((k||0)+1,4);for(var i=0;i<n;i++){var o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=800+i*120+Math.min(k||0,4)*40;g.gain.value=Math.min(.15+(k||0)*.1,.6);o.start(c.currentTime+i*.5);o.stop(c.currentTime+i*.5+.35)}}catch(e){}}
+function notify(k){beep(k);try{navigator.vibrate&&navigator.vibrate([400,150,400,150,400])}catch(e){}
+  try{if("Notification" in window&&Notification.permission==="granted")new Notification(k>0?"💧 עדיין לא שתית! ("+(k*NAG/60000)+" דק׳ באיחור)":"💧 הגיע הזמן לשתות 250 מ״ל",{tag:"water",renotify:true,requireInteraction:true})}catch(e){}}
+function drink(){
+  try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}
+  st.total+=ML;st.nextDue=Date.now()+HOUR;st.nagK=-1;save();render()}
+function pad(n){return String(n).padStart(2,"0")}
+if(!st.cfg)st.cfg={hour:60,nag:15,q:false,qs:"23:00",qe:"07:00"};
+var C=st.cfg;HOUR=C.hour*60000;NAG=C.nag*60000;
+function mins(s){var p=s.split(":");return +p[0]*60+ +p[1]}
+function quietEnd(now){if(!C.q)return 0;var d=new Date(now),cur=d.getHours()*60+d.getMinutes(),a=mins(C.qs),b=mins(C.qe);var inq=a<=b?(cur>=a&&cur<b):(cur>=a||cur<b);if(!inq)return 0;var e=new Date(now);e.setHours(Math.floor(b/60),b%60,0,0);if(e.getTime()<=now)e.setDate(e.getDate()+1);return e.getTime()}
+var wl=null;function keepAwake(){try{if(navigator.wakeLock&&!wl)navigator.wakeLock.request("screen").then(function(l){wl=l;l.addEventListener("release",function(){wl=null})}).catch(function(){})}catch(e){}}
+document.addEventListener("click",function(){keepAwake();try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)keepAwake()});
+function render(){
+  var now=Date.now();
+  if(st.day!==new Date().toDateString()){st.day=new Date().toDateString();st.total=0;save()}
+  var qe=quietEnd(now);if(qe&&st.nextDue<qe){st.nextDue=qe;st.nagK=-1;save()}
+  var diff=st.nextDue-now,a=document.getElementById("alert");
+  document.getElementById("total").textContent=st.total+" מ״ל";
+  if(diff<=0){
+    var late=Math.floor(-diff/60000);
+    document.getElementById("alertMsg").textContent="250 מ״ל מים"+(late>0?" · באיחור של "+late+" דק׳":"");
+    if(!a.classList.contains("on"))a.classList.add("on");
+    var k=Math.floor(-diff/NAG);
+    if(k>st.nagK){st.nagK=k;save();notify(k);a.classList.remove("on");void a.offsetWidth;a.classList.add("on")}
+    document.getElementById("countdown").textContent="00:00";
+    document.title="💧 לשתות!";
+  }else{
+    a.classList.remove("on");
+    var m=Math.floor(diff/60000),s=Math.floor(diff/1000)%60;
+    document.getElementById("countdown").textContent=pad(m)+":"+pad(s);
+    document.title="תזכורת שתיית מים";
+  }
+}
+document.getElementById("drinkBtn").onclick=drink;
+document.getElementById("drinkBtn2").onclick=drink;
+document.getElementById("reset").onclick=function(){st.total=0;st.nextDue=Date.now()+HOUR;st.nagK=-1;save();render()};
+var iv=document.getElementById("iv"),ng=document.getElementById("ng"),qon=document.getElementById("qon"),qs=document.getElementById("qs"),qe2=document.getElementById("qe");
+iv.value=C.hour;ng.value=C.nag;qon.checked=C.q;qs.value=C.qs;qe2.value=C.qe;
+function readCfg(){var h=+iv.value;C.nag=+ng.value;C.q=qon.checked;C.qs=qs.value||"23:00";C.qe=qe2.value||"07:00";NAG=C.nag*60000;if(h!==C.hour){C.hour=h;HOUR=h*60000;st.nextDue=Date.now()+HOUR}st.nagK=-1;save();render()}
+[iv,ng,qon,qs,qe2].forEach(function(el){el.onchange=readCfg});
+function pullNative(){try{if(!window.Android)return;var j=Android.loadState();if(!j)return;var o=JSON.parse(j);if(o&&o.nextDue&&(o.u||0)>(st.u||0)){st=o;C=st.cfg||C;HOUR=C.hour*60000;NAG=C.nag*60000;iv.value=C.hour;ng.value=C.nag;qon.checked=C.q;qs.value=C.qs;qe2.value=C.qe;render()}}catch(e){}}
+pullNative();try{if(window.Android)save()}catch(e){}
+setInterval(function(){pullNative();render()},1000);render();
+if(window.Android){var hn=document.getElementById("hint");if(hn)hn.textContent="ההתראות פועלות ברקע, גם כשהאפליקציה סגורה."}
+</script>
+</body>
+</html>
