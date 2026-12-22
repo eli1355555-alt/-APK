@@ -20,7 +20,12 @@ jobs:
           gradle-version: 8.7
       - name: Build
         working-directory: FamilyManager
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon > build.log 2>&1 || (grep -E "^e: |error:|What went wrong|AAPT|Execution failed|warning: unexpected|Unresolved|Caused by" -A4 build.log | head -80 > ../errlog.txt; echo "--- tail ---" >> ../errlog.txt; tail -25 build.log >> ../errlog.txt; exit 1)
+      - name: Report failure
+        if: failure()
+        run: gh release create "fm-failed-${{ github.run_number }}" --title "build failed ${{ github.run_number }}" --notes-file errlog.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Publish APK
         uses: softprops/action-gh-release@v2
         with:
